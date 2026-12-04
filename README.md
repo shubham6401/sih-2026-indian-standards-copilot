@@ -45,17 +45,17 @@ Python 3.12 FastAPI Microservice (ai_service/)
 
 * **Frontend**: React 19, Vite 8, Tailwind CSS, `jspdf`, `lucide-react`
 * **API Gateway & Persistence**: Node.js 22, Express 4, Mongoose / MongoDB (with embedded fallback), `bcryptjs`, `jsonwebtoken`, `multer`, `pdf-parse`
-* **Python AI/ML Service**: Python 3.12, FastAPI, Pydantic v2, `pypdf`, `pdfplumber`, `pytesseract` (optional binary-gated), `numpy`, `pandas`, `scikit-learn`, `sentence-transformers`, `faiss-cpu`, `torch`, `langchain-core`, `langgraph`, `matplotlib`, `nbformat`
-* **Testing & Deployment**: `pytest` (`19` tests), Node built-in test runner (`17` tests), `oxlint`, Docker & Docker Compose
+* **Python AI/ML Service**: Python 3.12, FastAPI, Pydantic v2, `pypdf`, `pdfplumber`, `pytesseract` (verified with native `tesseract 5.5.5`), `numpy`, `pandas`, `scikit-learn`, `sentence-transformers`, `faiss-cpu`, `torch`, `langchain-core`, `langgraph`, `matplotlib`, `nbformat`
+* **Testing & Deployment**: `pytest` (`20` tests), Node built-in test runner (`17` tests), `oxlint`, Docker & Docker Compose
 
 ---
 
 ## 4. Dataset Information & Limitations
 
 * **Curated Standards (`23`)**: Exported from [standardsData.js](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/server/services/standardsData.js) across 12 categories (consolidated into 6 procurement domains for ML).
-* **Specimen PDFs (`6` PDFs / `48` pages → `96` chunks)**: Located in [client/public/sample_tenders/](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/client/public/sample_tenders).
+* **Specimen PDFs (`8` PDFs / `64` pages → `114` chunks)**: Located in [client/public/sample_tenders/](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/client/public/sample_tenders), now covering all 6 canonical procurement domains (including PPE and Solar PV).
 * **Evaluation Queries (`30`)**: Manually curated direct & paraphrased query-to-standard ground truth in [experiments/data/retrieval_eval_queries.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/data/retrieval_eval_queries.json).
-* **Explicit Limitations**: Small prototype corpus (not the full 21,000+ BIS catalog); host lacks `tesseract` binary (enabled inside Docker); synthetic demo records in `server/seed/demoData.js` are excluded from ML evaluation. See [experiments/DATASET_DOCUMENTATION.md](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/DATASET_DOCUMENTATION.md).
+* **Explicit Limitations**: Small prototype corpus (not the full 21,000+ BIS catalog); RAG benchmark runs deterministic offline extraction when `GEMINI_API_KEY` is unset; synthetic demo records in `server/seed/demoData.js` are excluded from ML evaluation. See [experiments/DATASET_DOCUMENTATION.md](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/DATASET_DOCUMENTATION.md).
 
 ---
 
@@ -65,9 +65,9 @@ All benchmark artifacts are reproducible via `experiments/` and [experiments/anv
 
 | Benchmark | Key Results | Artifact |
 | :--- | :--- | :--- |
-| **Retrieval (30 queries)** | Hybrid (`0.65 Sem + 0.35 TF-IDF`): `P@1=1.000`, `Recall@5=1.000`, `MRR=1.000`, `NDCG@5=0.9945` (`6.88 ms`) vs Keyword (`NDCG@5=0.9731`, `36.16 ms`) | [retrieval_benchmark.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/results/retrieval_benchmark.json) |
-| **Classification (137 CV / 30 Held-Out)** | `tfidf_linear_svc`: `0.7661` Group-CV Macro F1 / `0.9704` Held-Out Macro F1; `tfidf_logreg` *(deployed)*: `0.7287` CV / `0.9455` Held-Out; PyTorch MLP probe: `0.9426` Held-Out | [ml_evaluation.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/results/ml_evaluation.json) |
-| **Grounded RAG (16 queries, extractive mode)** | `100%` citation correctness, `100%` evidence coverage, `0%` unsupported claims, `100%` out-of-domain abstention | [rag_evaluation.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/results/rag_evaluation.json) |
+| **Retrieval (30 queries)** | Hybrid (`0.65 Sem + 0.35 TF-IDF`): `P@1=1.000`, `Recall@5=1.000`, `MRR=1.000`, `NDCG@5=0.9945` (`6.64 ms`) vs Keyword (`NDCG@5=0.9731`, `8.86 ms`) | [retrieval_benchmark.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/results/retrieval_benchmark.json) |
+| **Classification (153 CV / 30 Held-Out)** | `tfidf_linear_svc`: `0.7895` Group-CV Macro F1 / `0.9704` Held-Out Macro F1; `tfidf_logreg` *(deployed)*: `0.7459` CV / `0.9455` Held-Out; PyTorch MLP probe: `0.9426` Held-Out | [ml_evaluation.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/results/ml_evaluation.json) |
+| **Grounded RAG (16 queries, extractive mode)** | `100%` citation correctness, `100%` evidence coverage, `0%` unsupported claims, `100%` out-of-domain abstention (`205.26 ms`) | [rag_evaluation.json](file:///Users/shubhamkrgupta/mmmut%20programs/SIH%202026/experiments/results/rag_evaluation.json) |
 
 ---
 
@@ -96,7 +96,7 @@ docker compose up --build
 
 ### Running Tests & Reproducing Experiments
 ```bash
-# Python tests (19 tests)
+# Python tests (20 tests)
 cd ai_service && ./.venv/bin/pytest -v
 
 # Node integration & contract tests (17 tests)

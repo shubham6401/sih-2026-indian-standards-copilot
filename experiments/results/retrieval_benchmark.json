@@ -1,7 +1,7 @@
 {
   "dataset": {
     "corpus_standards": 23,
-    "document_chunks": 96,
+    "document_chunks": 114,
     "eval_queries": 30,
     "direct_queries": 9,
     "paraphrase_queries": 21,
@@ -20,7 +20,7 @@
       "ndcg_at_5": 0.9731,
       "paraphrase_mrr": 0.9762,
       "direct_mrr": 1.0,
-      "mean_latency_ms": 36.16
+      "mean_latency_ms": 8.86
     },
     {
       "mode": "tfidf",
@@ -33,7 +33,7 @@
       "ndcg_at_5": 0.9728,
       "paraphrase_mrr": 0.9683,
       "direct_mrr": 1.0,
-      "mean_latency_ms": 9.38
+      "mean_latency_ms": 6.6
     },
     {
       "mode": "semantic",
@@ -46,7 +46,7 @@
       "ndcg_at_5": 0.9917,
       "paraphrase_mrr": 1.0,
       "direct_mrr": 1.0,
-      "mean_latency_ms": 8.06
+      "mean_latency_ms": 6.65
     },
     {
       "mode": "hybrid",
@@ -59,7 +59,7 @@
       "ndcg_at_5": 0.9945,
       "paraphrase_mrr": 1.0,
       "direct_mrr": 1.0,
-      "mean_latency_ms": 6.88
+      "mean_latency_ms": 6.64
     }
   ],
   "limitations": [

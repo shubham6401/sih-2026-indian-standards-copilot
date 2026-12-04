@@ -7,7 +7,7 @@
   "in_domain_unsupported_claim_rate": 0.0,
   "in_domain_false_abstention_rate": 0.0,
   "out_of_domain_abstention_accuracy": 1.0,
-  "mean_latency_ms": 266.23,
+  "mean_latency_ms": 205.26,
   "evaluation_mode": "retrieval_extractive (offline deterministic; Gemini API unconfigured in env)",
   "cases": [
     {
@@ -21,7 +21,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 3679.77
+      "latency_ms": 3109.88
     },
     {
       "split": "in_domain",
@@ -34,7 +34,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 17.58
+      "latency_ms": 13.14
     },
     {
       "split": "in_domain",
@@ -47,7 +47,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 13.91
+      "latency_ms": 11.19
     },
     {
       "split": "in_domain",
@@ -60,7 +60,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 13.44
+      "latency_ms": 12.38
     },
     {
       "split": "in_domain",
@@ -69,11 +69,11 @@
       "abstained": false,
       "mode": "retrieval_extractive",
       "max_semantic_score": 0.6802,
-      "citations_count": 2,
+      "citations_count": 5,
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 392.88
+      "latency_ms": 12.46
     },
     {
       "split": "in_domain",
@@ -82,11 +82,11 @@
       "abstained": false,
       "mode": "retrieval_extractive",
       "max_semantic_score": 0.6544,
-      "citations_count": 2,
+      "citations_count": 5,
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 20.51
+      "latency_ms": 12.22
     },
     {
       "split": "in_domain",
@@ -99,7 +99,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 11.96
+      "latency_ms": 10.63
     },
     {
       "split": "in_domain",
@@ -112,7 +112,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 14.41
+      "latency_ms": 13.26
     },
     {
       "split": "in_domain",
@@ -125,7 +125,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 12.18
+      "latency_ms": 11.74
     },
     {
       "split": "in_domain",
@@ -138,7 +138,7 @@
       "citation_correct": true,
       "evidence_covered": true,
       "unsupported_claims_count": 0,
-      "latency_ms": 12.71
+      "latency_ms": 10.9
     },
     {
       "split": "out_of_domain",
@@ -146,12 +146,12 @@
       "expected": "ABSTAIN",
       "abstained": true,
       "mode": "abstained",
-      "max_semantic_score": 0.1294,
+      "max_semantic_score": 0.187,
       "citations_count": 0,
       "citation_correct": true,
       "evidence_covered": false,
       "unsupported_claims_count": 0,
-      "latency_ms": 10.9
+      "latency_ms": 10.51
     },
     {
       "split": "out_of_domain",
@@ -164,7 +164,7 @@
       "citation_correct": true,
       "evidence_covered": false,
       "unsupported_claims_count": 0,
-      "latency_ms": 10.94
+      "latency_ms": 10.44
     },
     {
       "split": "out_of_domain",
@@ -177,7 +177,7 @@
       "citation_correct": true,
       "evidence_covered": false,
       "unsupported_claims_count": 0,
-      "latency_ms": 11.12
+      "latency_ms": 10.32
     },
     {
       "split": "out_of_domain",
@@ -185,12 +185,12 @@
       "expected": "ABSTAIN",
       "abstained": true,
       "mode": "abstained",
-      "max_semantic_score": 0.1919,
+      "max_semantic_score": 0.2227,
       "citations_count": 0,
       "citation_correct": true,
       "evidence_covered": false,
       "unsupported_claims_count": 0,
-      "latency_ms": 13.63
+      "latency_ms": 12.62
     },
     {
       "split": "out_of_domain",
@@ -198,12 +198,12 @@
       "expected": "ABSTAIN",
       "abstained": true,
       "mode": "abstained",
-      "max_semantic_score": 0.1848,
+      "max_semantic_score": 0.2279,
       "citations_count": 0,
       "citation_correct": true,
       "evidence_covered": false,
       "unsupported_claims_count": 0,
-      "latency_ms": 11.34
+      "latency_ms": 10.34
     },
     {
       "split": "out_of_domain",
@@ -216,7 +216,7 @@
       "citation_correct": true,
       "evidence_covered": false,
       "unsupported_claims_count": 0,
-      "latency_ms": 12.45
+      "latency_ms": 12.12
     }
   ]
 }

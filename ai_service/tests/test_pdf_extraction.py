@@ -140,3 +140,31 @@ def test_page_count_and_size_limits_enforced(monkeypatch):
     )
     assert res_size.status_code == 413
     assert "size limit" in res_size.json()["detail"].lower()
+
+
+def test_scanned_image_pdf_extracts_via_real_ocr():
+    if shutil.which("tesseract") is None:
+        return  # Skip safely only if run inside an environment without tesseract binary
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.new("RGB", (1200, 300), "white")
+    draw = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=42)
+    draw.text((40, 80), "IS 10322 LED STREET LIGHT 100W IP66", fill="black", font=font)
+    buf = io.BytesIO()
+    img.save(buf, format="PDF", resolution=150.0)
+
+    res = client.post(
+        "/extract",
+        files={"document": ("scanned_image_tender.pdf", buf.getvalue(), "application/pdf")},
+        data={"tender_title": "Scanned Tender OCR Test"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["ocr_available"] is True
+    assert data["ocr_used"] is True
+    assert data["extraction_status"] == "extracted"
+    assert "ocr_pytesseract" in data["extraction_methods_used"]
+    assert "IS 10322" in data["pages"][0]["text"]
+    assert "100W" in data["pages"][0]["text"]

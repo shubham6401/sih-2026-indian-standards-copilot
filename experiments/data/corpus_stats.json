@@ -22,12 +22,12 @@
     "min": 87,
     "max": 196
   },
-  "tender_pdfs_count": 6,
-  "document_chunks_count": 96,
+  "tender_pdfs_count": 8,
+  "document_chunks_count": 114,
   "chunk_word_count": {
-    "mean": 99.51,
-    "median": 118.5,
-    "min": 45,
+    "mean": 97.99,
+    "median": 106.0,
+    "min": 34,
     "max": 120
   }
 }

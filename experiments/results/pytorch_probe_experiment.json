@@ -1,58 +1,58 @@
 {
   "model": "PyTorch DomainMLP (384 -> 64 -> 6) on frozen MiniLM embeddings",
-  "train_samples": 116,
-  "val_samples": 21,
+  "train_samples": 123,
+  "val_samples": 30,
   "heldout_samples": 30,
   "epochs_run": 80,
-  "best_val_loss": 0.4424,
+  "best_val_loss": 1.7599,
   "heldout_accuracy": 0.9333,
   "heldout_macro_f1": 0.9426,
   "heldout_weighted_f1": 0.9326,
   "loss_history": [
     {
       "epoch": 1,
-      "train_loss": 1.7861,
-      "val_loss": 1.8374
+      "train_loss": 1.7956,
+      "val_loss": 1.8233
     },
     {
       "epoch": 10,
-      "train_loss": 1.3758,
-      "val_loss": 1.5896
+      "train_loss": 1.3966,
+      "val_loss": 2.1197
     },
     {
       "epoch": 20,
-      "train_loss": 0.9358,
-      "val_loss": 1.4285
+      "train_loss": 0.9274,
+      "val_loss": 2.3932
     },
     {
       "epoch": 30,
-      "train_loss": 0.663,
-      "val_loss": 1.0287
+      "train_loss": 0.583,
+      "val_loss": 1.932
     },
     {
       "epoch": 40,
-      "train_loss": 0.4307,
-      "val_loss": 0.7387
+      "train_loss": 0.3662,
+      "val_loss": 1.9064
     },
     {
       "epoch": 50,
-      "train_loss": 0.3209,
-      "val_loss": 0.582
+      "train_loss": 0.2632,
+      "val_loss": 1.879
     },
     {
       "epoch": 60,
-      "train_loss": 0.2359,
-      "val_loss": 0.5012
+      "train_loss": 0.1999,
+      "val_loss": 1.9172
     },
     {
       "epoch": 70,
-      "train_loss": 0.224,
-      "val_loss": 0.4898
+      "train_loss": 0.1663,
+      "val_loss": 1.8658
     },
     {
       "epoch": 80,
-      "train_loss": 0.1735,
-      "val_loss": 0.4484
+      "train_loss": 0.1236,
+      "val_loss": 1.7599
     }
   ],
   "checkpoint_path": "ai_service/models/pytorch_domain_probe.pt",

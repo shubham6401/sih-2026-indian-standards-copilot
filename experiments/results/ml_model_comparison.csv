@@ -1,6 +1,6 @@
 model,cv_group_accuracy,cv_group_macro_f1,cv_group_weighted_f1,heldout_accuracy,heldout_macro_precision,heldout_macro_recall,heldout_macro_f1,heldout_weighted_f1
-dummy_majority,0.3431,0.0851,0.1753,0.2,0.0333,0.1667,0.0556,0.0667
-tfidf_logreg,0.6642,0.7287,0.67,0.9333,0.963,0.9389,0.9455,0.9341
-tfidf_linear_svc,0.7007,0.7661,0.7062,0.9667,0.9792,0.9667,0.9704,0.9659
-tfidf_random_forest,0.562,0.5993,0.5666,0.7333,0.8307,0.7579,0.756,0.7258
-minilm_embeddings_logreg,0.6642,0.7093,0.66,0.9667,0.9792,0.9722,0.9737,0.9663
+dummy_majority,0.3072,0.0783,0.1444,0.2,0.0333,0.1667,0.0556,0.0667
+tfidf_logreg,0.6928,0.7459,0.6975,0.9333,0.963,0.9389,0.9455,0.9341
+tfidf_linear_svc,0.7451,0.7895,0.7462,0.9667,0.9792,0.9667,0.9704,0.9659
+tfidf_random_forest,0.5817,0.648,0.5945,0.8,0.8819,0.8151,0.832,0.8058
+minilm_embeddings_logreg,0.6536,0.679,0.6527,0.9667,0.9792,0.9722,0.9737,0.9663

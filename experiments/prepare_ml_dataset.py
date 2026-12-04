@@ -47,6 +47,8 @@ PDF_TO_DOMAIN = {
     "sample_transformer_tender.pdf": "Electrical Power & Safety",
     "sample_submersible_pump_tender.pdf": "Pumps & Water Supply",
     "sample_tmt_steel_tender.pdf": "Civil, Cement & Structural Steel",
+    "sample_ppe_safety_tender.pdf": "Personal Protective Equipment",
+    "sample_solar_pv_tender.pdf": "Solar & Renewable Energy",
 }
 
 
@@ -165,9 +167,9 @@ def build_dataset() -> tuple[pd.DataFrame, dict]:
         "unique_source_groups_train_cv": int(train_cv_df["source_group"].nunique()),
         "origin_counts": df["origin"].value_counts().to_dict(),
         "sufficiency_assessment": (
-            "Dataset is small (under 200 traceable samples across 6 procurement domains, with Personal Protective Equipment "
-            "and Solar & Renewable Energy represented only in standards metadata and not in PDF specimens). "
-            "Classical linear models with TF-IDF and group-isolated CV are appropriate; deep fine-tuning is NOT justified."
+            "Dataset is a clean prototype corpus (around 180+ traceable samples across 6 procurement domains, now with "
+            "all 6 domains represented in both standards metadata and multi-page specimen PDFs). Classical linear models "
+            "with TF-IDF and group-isolated CV remain appropriate; deep fine-tuning is NOT justified."
         ),
     }
     OUT_DATASET_SUMMARY.write_text(json.dumps(summary, indent=2), encoding="utf-8")

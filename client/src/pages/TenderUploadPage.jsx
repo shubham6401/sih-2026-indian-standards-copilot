@@ -75,6 +75,24 @@ export const TenderUploadPage = () => {
       category: 'Electrical Cables & Conductors',
       scope: 'Crosslinked polyethylene insulated thermoplastic sheathed power cables under DPIIT Mandatory Quality Control Order.',
       standardsTarget: 'IS 7098 (Part 1):1988, IS 8130:2013, IS 5831:1984'
+    },
+    {
+      id: 'industrial-ppe-safety',
+      title: 'Plant Safety PPE Helmets, Footwear & Fall Harness NIT-2026',
+      fileName: 'sample_ppe_safety_tender.pdf',
+      url: '/sample_tenders/sample_ppe_safety_tender.pdf',
+      category: 'Personal Protective Equipment',
+      scope: 'HDPE safety helmets (2200V dielectric), 200J composite-toe footwear, and full body harnesses under DPIIT QCO.',
+      standardsTarget: 'IS 2925:1984, IS 15298 (Part 2):2016, IS 3521 (Part 1):2021'
+    },
+    {
+      id: 'solar-pv-modules',
+      title: '10 MWp 540Wp Mono-PERC Solar PV Modules NIT-2026',
+      fileName: 'sample_solar_pv_tender.pdf',
+      url: '/sample_tenders/sample_solar_pv_tender.pdf',
+      category: 'Solar & Renewable Energy',
+      scope: 'Crystalline silicon terrestrial PV modules certified under BIS CRS, MNRE ALMM, Damp Heat, and PID testing.',
+      standardsTarget: 'IS 14286:2010 / IEC 61215, IS/IEC 61730 (Part 1 & 2)'
     }
   ];
 
