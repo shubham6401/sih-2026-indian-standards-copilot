@@ -1,0 +1,17 @@
+split,query,expected,abstained,mode,max_semantic_score,citations_count,citation_correct,evidence_covered,unsupported_claims_count,latency_ms
+in_domain,100W outdoor LED street lights with IP66 enclosure and 10kV surge protection,IS 10322,False,retrieval_extractive,0.6263,7,True,True,0,3679.77
+in_domain,53 grade ordinary portland cement for concrete bridge construction,IS 269,False,retrieval_extractive,0.7385,6,True,True,0,17.58
+in_domain,Fe 500D high yield deformed TMT steel bars for seismic reinforcement,IS 1786,False,retrieval_extractive,0.7936,7,True,True,0,13.91
+in_domain,5 HP borewell submersible pumpset with stainless steel impeller,IS 8034,False,retrieval_extractive,0.6259,6,True,True,0,13.44
+in_domain,industrial safety helmets hard hats for construction sites,IS 2925,False,retrieval_extractive,0.6802,2,True,True,0,392.88
+in_domain,200 joule steel toe industrial safety footwear boots,IS 15298,False,retrieval_extractive,0.6544,2,True,True,0,20.51
+in_domain,crystalline silicon solar PV modules 5400 Pa load qualification,IS 14286,False,retrieval_extractive,0.6711,7,True,True,0,11.96
+in_domain,11kV three-phase oil-immersed distribution transformer,IS 1180,False,retrieval_extractive,0.6422,6,True,True,0,14.41
+in_domain,HDPE PE-100 pressure pipes for drinking water supply,IS 4984,False,retrieval_extractive,0.6836,4,True,True,0,12.18
+in_domain,underground 1.1kV XLPE armored power distribution cable,IS 7098,False,retrieval_extractive,0.7302,7,True,True,0,12.71
+out_of_domain,catering buffet lunch boxes and banquet tent rental services,ABSTAIN,True,abstained,0.1294,0,True,False,0,10.9
+out_of_domain,annual office housekeeping and janitorial cleaning contract,ABSTAIN,True,abstained,0.2502,0,True,False,0,10.94
+out_of_domain,cloud SaaS ERP software subscription and payroll licenses,ABSTAIN,True,abstained,0.2302,0,True,False,0,11.12
+out_of_domain,surgical scalpels and sterile medical syringes for hospital ICU,ABSTAIN,True,abstained,0.1919,0,True,False,0,13.63
+out_of_domain,passenger sedan fleet leasing and fuel card management,ABSTAIN,True,abstained,0.1848,0,True,False,0,11.34
+out_of_domain,security guard manpower deployment for corporate campus,ABSTAIN,True,abstained,0.2981,0,True,False,0,12.45

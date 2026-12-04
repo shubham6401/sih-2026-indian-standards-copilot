@@ -48,6 +48,13 @@ def capabilities() -> CapabilitiesResponse:
         },
         semantic_retrieval=retriever.get_status(),
         ml_classification=ml_service.get_status(),
+        rag_and_agent={
+            "rag_available": True,
+            "langgraph_agent_available": True,
+            "llm_configured": bool(settings.gemini_api_key.strip()),
+            "abstention_threshold": settings.rag_abstention_threshold,
+            "human_approval_gate": True,
+        },
         limits={
             "max_file_size_bytes": settings.max_file_size_bytes,
             "max_pages": settings.max_pages,

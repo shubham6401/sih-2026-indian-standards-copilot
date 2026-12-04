@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     max_pages: int = 150
     ocr_min_chars_per_page: int = 30
     internal_api_key: str = ""
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
+    rag_abstention_threshold: float = 0.34
     allowed_origins: str = "http://localhost:5001,http://localhost:5173,http://localhost:5174"
 
     model_config = SettingsConfigDict(

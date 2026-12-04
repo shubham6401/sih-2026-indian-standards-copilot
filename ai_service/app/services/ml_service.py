@@ -29,6 +29,7 @@ ANOMALY_PATH = MODELS_DIR / "spec_anomaly_detector.joblib"
 ML_EVAL_PATH = REPO_ROOT / "experiments" / "results" / "ml_evaluation.json"
 PYTORCH_EVAL_PATH = REPO_ROOT / "experiments" / "results" / "pytorch_probe_experiment.json"
 RETRIEVAL_EVAL_PATH = REPO_ROOT / "experiments" / "results" / "retrieval_benchmark.json"
+RAG_EVAL_PATH = REPO_ROOT / "experiments" / "results" / "rag_evaluation.json"
 
 UNCERTAINTY_THRESHOLD = 0.45
 
@@ -155,6 +156,8 @@ class MlPredictionService:
             out["classification_and_anomaly"] = json.loads(ML_EVAL_PATH.read_text(encoding="utf-8"))
         if PYTORCH_EVAL_PATH.exists():
             out["pytorch_probe"] = json.loads(PYTORCH_EVAL_PATH.read_text(encoding="utf-8"))
+        if RAG_EVAL_PATH.exists():
+            out["rag"] = json.loads(RAG_EVAL_PATH.read_text(encoding="utf-8"))
         return out
 
 

@@ -28,6 +28,7 @@ class CapabilitiesResponse(BaseModel):
     structured_extraction: dict[str, Any]
     semantic_retrieval: dict[str, Any] = Field(default_factory=dict)
     ml_classification: dict[str, Any] = Field(default_factory=dict)
+    rag_and_agent: dict[str, Any] = Field(default_factory=dict)
     limits: dict[str, int]
 
 

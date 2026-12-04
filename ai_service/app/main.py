@@ -7,6 +7,7 @@ from app.routes.documents import router as documents_router
 from app.routes.health import router as health_router
 from app.routes.retrieval import router as retrieval_router
 from app.routes.ml import router as ml_router
+from app.routes.rag_agent import router as rag_agent_router
 
 
 def create_app() -> FastAPI:
@@ -29,6 +30,7 @@ def create_app() -> FastAPI:
     app.include_router(documents_router)
     app.include_router(retrieval_router)
     app.include_router(ml_router)
+    app.include_router(rag_agent_router)
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
