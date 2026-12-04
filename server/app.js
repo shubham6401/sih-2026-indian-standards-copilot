@@ -3,6 +3,7 @@ import cors from 'cors';
 import multer from 'multer';
 import { getDBStatus } from './config/db.js';
 import { INDIAN_STANDARDS_DATABASE } from './services/standardsData.js';
+import { getAiServiceCapabilities } from './services/aiClient.js';
 import { securityHeaders, corsOptionsDelegate, createRateLimiter } from './middleware/securityMiddleware.js';
 
 import authRoutes from './routes/authRoutes.js';
@@ -45,7 +46,8 @@ export const createApp = (options = {}) => {
   app.use('/api/auth/register', authLimiter);
 
   // Health Check & Honest Capability Telemetry
-  app.get('/api/health', (req, res) => {
+  app.get('/api/health', async (req, res) => {
+    const pyCaps = await getAiServiceCapabilities({ connectTimeoutMs: 1000 });
     res.json({
       status: 'online',
       timestamp: new Date().toISOString(),
@@ -54,10 +56,18 @@ export const createApp = (options = {}) => {
       standardsCount: INDIAN_STANDARDS_DATABASE.length,
       capabilities: {
         pdfTextExtraction: true,
-        ocr: false,
+        pageIndexedExtraction: Boolean(pyCaps.available && pyCaps.pdf_extraction?.page_indexed),
+        ocr: Boolean(pyCaps.available && pyCaps.ocr?.available),
         semanticRetrieval: false,
         llmConfigured: Boolean(process.env.GEMINI_API_KEY),
-        aiMicroserviceConfigured: Boolean(process.env.AI_SERVICE_URL)
+        aiMicroserviceConfigured: pyCaps.configured,
+        aiMicroserviceAvailable: pyCaps.available
+      },
+      aiMicroservice: {
+        configured: pyCaps.configured,
+        available: pyCaps.available,
+        version: pyCaps.version || null,
+        ocrReason: pyCaps.ocr?.reason || pyCaps.reason || null
       },
       responsibleAIDisclaimer: 'Decision-support only. Always verify active BIS standards and QCO mandates before issuing tenders.'
     });

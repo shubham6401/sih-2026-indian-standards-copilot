@@ -1,0 +1,13 @@
+# Phase B — Python FastAPI Document Intelligence Microservice Dependencies
+# Keep minimal and strictly scoped to FastAPI, PDF extraction, OCR interface, and testing.
+fastapi>=0.115.0,<0.120.0
+uvicorn[standard]>=0.32.0,<0.36.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+python-multipart>=0.0.12,<1.0.0
+pypdf>=5.0.0,<6.0.0
+pdfplumber>=0.11.4,<1.0.0
+pytesseract>=0.3.13,<1.0.0
+pillow>=10.4.0,<12.0.0
+pytest>=8.3.0,<9.0.0
+httpx>=0.27.0,<0.29.0

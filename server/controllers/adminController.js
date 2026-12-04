@@ -6,6 +6,7 @@ import { memoryAnalyses } from './analysisController.js';
 import { getDBStatus } from '../config/db.js';
 import { sanitizeUser } from './authController.js';
 import { INDIAN_STANDARDS_DATABASE } from '../services/standardsData.js';
+import { getAiServiceCapabilities } from '../services/aiClient.js';
 import { DEMO_USERS } from '../seed/demoData.js';
 import {
   registryStandards,
@@ -98,6 +99,14 @@ export const getPlatformStats = async (req, res) => {
       } catch (e) {}
     }
 
+    const pyCaps = await getAiServiceCapabilities({ connectTimeoutMs: 1000 });
+    const ocrStatus = pyCaps.available
+      ? (pyCaps.ocr?.available ? `Active (${pyCaps.ocr.tesseract_version || 'Tesseract'})` : `Unavailable (${pyCaps.ocr?.reason || 'Tesseract binary missing'})`)
+      : 'Unavailable (OCR engine not configured)';
+    const parserStatus = pyCaps.available
+      ? 'Active (Python pypdf/pdfplumber + Node fallback)'
+      : 'Active (pdf-parse + stream fallback)';
+
     return res.json({
       success: true,
       stats: {
@@ -106,10 +115,11 @@ export const getPlatformStats = async (req, res) => {
         reportsGenerated: totalAnalyses,
         standardsIndexed: totalStandards,
         systemStatus: {
-          aiEngine: 'Active (Deterministic Heuristic Matcher)',
+          aiEngine: pyCaps.available ? 'Active (FastAPI Doc Service + Node Heuristic)' : 'Active (Deterministic Heuristic Matcher)',
           database: getDBStatus().mode,
-          documentParser: 'Active (pdf-parse + stream fallback)',
-          documentOCR: 'Unavailable (OCR engine not configured)',
+          documentParser: parserStatus,
+          documentOCR: ocrStatus,
+          aiMicroservice: pyCaps.available ? 'Connected' : (pyCaps.configured ? 'Unavailable (Using JS Fallback)' : 'Not Configured'),
           lastSync: new Date().toISOString()
         }
       }

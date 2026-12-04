@@ -1,5 +1,14 @@
 import mongoose from 'mongoose';
 
+const pageExtractionSchema = new mongoose.Schema({
+  pageNumber: Number,
+  text: String,
+  charCount: Number,
+  status: String,
+  extractionMethod: String,
+  warnings: [String]
+}, { _id: false });
+
 const tenderDocumentSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.Mixed,
@@ -38,6 +47,21 @@ const tenderDocumentSchema = new mongoose.Schema({
     type: Number,
     default: 1,
   },
+  extractionEngine: {
+    type: String,
+    default: 'node-js-fallback',
+  },
+  extractionStatus: {
+    type: String,
+    default: 'extracted',
+  },
+  extractionMethodsUsed: [String],
+  ocrUsed: {
+    type: Boolean,
+    default: false,
+  },
+  warnings: [String],
+  pages: [pageExtractionSchema],
   extractedText: {
     type: String,
     required: true,
@@ -45,8 +69,13 @@ const tenderDocumentSchema = new mongoose.Schema({
   structuredRequirements: [{
     section: String,
     clause: String,
-    extractedRequirement: String
+    extractedRequirement: String,
+    sourcePage: Number
   }],
+  structuredExtraction: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null,
+  },
   status: {
     type: String,
     enum: ['uploaded', 'parsed', 'analyzed', 'failed'],

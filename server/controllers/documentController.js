@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { parsePdfBuffer } from '../services/documentParser.js';
+import { extractPdfWithPythonService } from '../services/aiClient.js';
 import { findRelevantStandards, detectLanguage } from '../services/aiService.js';
 import { Analysis } from '../models/Analysis.js';
 import { TenderDocument } from '../models/TenderDocument.js';
@@ -7,6 +8,55 @@ import { memoryAnalyses } from './analysisController.js';
 import { normalizeRoleKey } from '../middleware/authMiddleware.js';
 
 export const memoryDocuments = [];
+
+function mapPythonStructuredClauses(pyStructured = {}, fallbackPages = []) {
+  const clauses = [];
+
+  for (const item of pyStructured.indian_standards || []) {
+    clauses.push({
+      section: 'Indian Standards Citations',
+      clause: item.normalized_code || item.standard_number,
+      extractedRequirement: item.supporting_text || item.standard_number,
+      sourcePage: item.source_page
+    });
+  }
+  for (const spec of pyStructured.technical_specifications || []) {
+    clauses.push({
+      section: spec.parameter || 'Technical Specification',
+      clause: `${spec.value}${spec.unit ? ' ' + spec.unit : ''}`,
+      extractedRequirement: spec.supporting_text,
+      sourcePage: spec.source_page
+    });
+  }
+  for (const req of [
+    ...(pyStructured.testing_requirements || []),
+    ...(pyStructured.certification_requirements || []),
+    ...(pyStructured.safety_requirements || []),
+    ...(pyStructured.installation_requirements || [])
+  ]) {
+    clauses.push({
+      section: req.category || 'Requirement',
+      clause: `Page ${req.source_page}`,
+      extractedRequirement: req.supporting_text || req.requirement,
+      sourcePage: req.source_page
+    });
+  }
+
+  if (clauses.length === 0) {
+    for (const p of fallbackPages) {
+      if (p.text && clauses.length < 15) {
+        clauses.push({
+          section: `Page ${p.page_number}`,
+          clause: `Page ${p.page_number}`,
+          extractedRequirement: p.text.slice(0, 220),
+          sourcePage: p.page_number
+        });
+      }
+    }
+  }
+
+  return clauses.slice(0, 40);
+}
 
 export const uploadAndAnalyzeDocument = async (req, res) => {
   try {
@@ -18,23 +68,90 @@ export const uploadAndAnalyzeDocument = async (req, res) => {
     const originalName = req.file.originalname;
     const fileSize = req.file.size;
 
-    // Step 1: Parse PDF
-    let parsed;
-    try {
-      parsed = await parsePdfBuffer(req.file.buffer);
-    } catch (parseErr) {
-      return res.status(400).json({ message: parseErr.message });
+    // Step 1: Attempt Python FastAPI page-indexed extraction first, with graceful JS fallback
+    let extractedText = '';
+    let totalPages = 1;
+    let pages = [];
+    let extractionEngine = 'node-js-fallback';
+    let extractionStatus = 'extracted';
+    let extractionMethodsUsed = ['pdf-parse'];
+    let ocrUsed = false;
+    let warnings = [];
+    let structuredExtraction = null;
+    let structuredClauses = [];
+    let fallbackNotice = null;
+
+    const pyAttempt = await extractPdfWithPythonService(req.file.buffer, originalName, tenderTitle);
+
+    if (pyAttempt.validationError) {
+      return res.status(pyAttempt.statusCode || 400).json({ message: pyAttempt.message });
     }
 
-    const extractedText = parsed.text;
+    if (pyAttempt.usedPythonService && pyAttempt.data) {
+      const py = pyAttempt.data;
+      extractionEngine = 'python-fastapi';
+      extractionStatus = py.extraction_status || 'extracted';
+      extractionMethodsUsed = py.extraction_methods_used || [];
+      ocrUsed = Boolean(py.ocr_used);
+      warnings = Array.isArray(py.warnings) ? py.warnings : [];
+      totalPages = py.total_pages || py.pages?.length || 1;
+      structuredExtraction = py.structured_extraction || null;
+
+      pages = (py.pages || []).map((p) => ({
+        pageNumber: p.page_number,
+        text: p.text || '',
+        charCount: p.char_count || 0,
+        status: p.status || 'extracted',
+        extractionMethod: p.extraction_method || 'pypdf',
+        warnings: p.warnings || []
+      }));
+
+      extractedText = pages
+        .filter((p) => p.text && p.text.trim().length > 0)
+        .map((p) => `[Page ${p.pageNumber}]\n${p.text}`)
+        .join('\n\n');
+
+      structuredClauses = mapPythonStructuredClauses(structuredExtraction || {}, py.pages || []);
+    } else {
+      if (pyAttempt.fallbackReason && pyAttempt.fallbackReason !== 'AI_SERVICE_URL not configured') {
+        fallbackNotice = 'Processed via local Node.js parser (AI microservice unavailable).';
+        warnings.push(fallbackNotice);
+      }
+
+      // Graceful JavaScript fallback
+      let parsed;
+      try {
+        parsed = await parsePdfBuffer(req.file.buffer);
+      } catch (parseErr) {
+        return res.status(400).json({ message: parseErr.message });
+      }
+      extractedText = parsed.text;
+      totalPages = parsed.numPages || 1;
+      structuredClauses = parsed.structuredRequirements || [];
+      pages = [
+        {
+          pageNumber: 1,
+          text: extractedText,
+          charCount: extractedText.length,
+          status: 'extracted',
+          extractionMethod: 'pdf-parse',
+          warnings: totalPages > 1 ? ['Node.js fallback parser does not split multi-page boundaries individually.'] : []
+        }
+      ];
+    }
+
     if (!extractedText || extractedText.trim().length < 20) {
       return res.status(400).json({
-        message: 'Could not extract sufficient text from the uploaded PDF. Please ensure the PDF is text-searchable (not a scanned image).'
+        message: 'Could not extract sufficient text from the uploaded PDF. Please ensure the PDF is text-searchable (not a scanned image).',
+        warnings
       });
     }
 
-    // Step 2: Auto-detect product name or title from document text
+    // Step 2: Auto-detect product name or title from Python structured extraction or document text
     let inferredProductName = tenderTitle.trim();
+    if (!inferredProductName && structuredExtraction?.product_name?.value && !structuredExtraction.product_name.uncertain) {
+      inferredProductName = structuredExtraction.product_name.value;
+    }
     if (!inferredProductName) {
       const lower = extractedText.toLowerCase();
       if (lower.includes('street light') || lower.includes('led luminaire')) inferredProductName = 'LED Street Lighting Equipment';
@@ -63,9 +180,16 @@ export const uploadAndAnalyzeDocument = async (req, res) => {
       originalName,
       mimeType: req.file.mimetype || 'application/pdf',
       size: fileSize,
-      totalPages: parsed.numPages || 1,
+      totalPages,
+      extractionEngine,
+      extractionStatus,
+      extractionMethodsUsed,
+      ocrUsed,
+      warnings,
+      pages,
       extractedText: extractedText.substring(0, 50000),
-      structuredRequirements: parsed.structuredRequirements || [],
+      structuredRequirements: structuredClauses,
+      structuredExtraction,
       status: 'parsed',
       analysisId: null,
       createdAt: new Date().toISOString()
@@ -139,8 +263,11 @@ export const uploadAndAnalyzeDocument = async (req, res) => {
         documentId: String(savedDoc._id),
         filename: originalName,
         fileSize,
-        totalPages: parsed.numPages,
-        extractedClausesCount: parsed.structuredRequirements.length
+        totalPages,
+        extractedClausesCount: structuredClauses.length,
+        extractionEngine,
+        extractionStatus,
+        ocrUsed
       },
       createdAt: new Date().toISOString()
     };
@@ -186,10 +313,23 @@ export const uploadAndAnalyzeDocument = async (req, res) => {
         _id: savedDoc._id,
         filename: originalName,
         size: fileSize,
-        pages: parsed.numPages,
+        pages: totalPages,
+        pageExtractions: pages.map(({ pageNumber, charCount, status, extractionMethod, warnings: pw }) => ({
+          pageNumber,
+          charCount,
+          status,
+          extractionMethod,
+          warnings: pw
+        })),
+        extractionEngine,
+        extractionStatus,
+        extractionMethodsUsed,
+        ocrUsed,
+        warnings,
         status: 'analyzed',
         analysisId: savedAnalysis._id,
-        structuredClauses: parsed.structuredRequirements.slice(0, 15)
+        structuredClauses: structuredClauses.slice(0, 15),
+        structuredExtraction
       }
     });
   } catch (error) {
