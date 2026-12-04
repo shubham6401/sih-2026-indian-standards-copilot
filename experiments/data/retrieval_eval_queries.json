@@ -1,0 +1,279 @@
+[
+  {
+    "query_id": "Q01",
+    "query_type": "direct",
+    "query": "100W outdoor LED street lights with IP66 waterproof housing and 10kV surge protection for municipal roads",
+    "relevant_standards": [
+      "IS 10322 (Part 5/Sec 3): 2012",
+      "IS 15885 (Part 2/Sec 13): 2012",
+      "IS/IEC 60529: 2001"
+    ],
+    "source_rationale": "Direct match to road/street luminaire spec, LED controlgear surge safety, and IP66 enclosure code in standardsData.js."
+  },
+  {
+    "query_id": "Q02",
+    "query_type": "paraphrase",
+    "query": "transient overvoltage suppression and dust-water ingress sealing for outdoor roadway illumination fixtures",
+    "relevant_standards": [
+      "IS 10322 (Part 5/Sec 3): 2012",
+      "IS 15885 (Part 2/Sec 13): 2012",
+      "IS/IEC 60529: 2001"
+    ],
+    "source_rationale": "Terminology paraphrase: transient overvoltage = surge protection in IS 15885; dust-water sealing = IP Code IS/IEC 60529; roadway illumination = IS 10322 Pt 5/Sec 3."
+  },
+  {
+    "query_id": "Q03",
+    "query_type": "direct",
+    "query": "53 grade ordinary portland cement for prestressed concrete bridge piers requiring 53 MPa compressive strength",
+    "relevant_standards": [
+      "IS 269: 2015",
+      "IS 456: 2000"
+    ],
+    "source_rationale": "IS 269:2015 unifies 33/43/53 Grade OPC; IS 456:2000 governs reinforced concrete structural usage."
+  },
+  {
+    "query_id": "Q04",
+    "query_type": "paraphrase",
+    "query": "fly ash blended hydraulic binder for marine structures and mass concrete masonry",
+    "relevant_standards": [
+      "IS 1489 (Part 1): 2015"
+    ],
+    "source_rationale": "IS 1489 (Part 1):2015 scope explicitly covers Portland Pozzolana cement using fly ash for marine works and mass concrete."
+  },
+  {
+    "query_id": "Q05",
+    "query_type": "paraphrase",
+    "query": "mix design proportions water cement ratio M30 structural durability and curing formwork guidelines",
+    "relevant_standards": [
+      "IS 456: 2000"
+    ],
+    "source_rationale": "IS 456:2000 scope defines mix design (M20-M40), water-cement ratio, durability, and curing."
+  },
+  {
+    "query_id": "Q06",
+    "query_type": "direct",
+    "query": "Fe 500D high yield deformed TMT steel reinforcement bars for earthquake resistant concrete construction",
+    "relevant_standards": [
+      "IS 1786: 2008"
+    ],
+    "source_rationale": "IS 1786:2008 covers Fe 500D deformed reinforcement steel bars with seismic elongation parameters."
+  },
+  {
+    "query_id": "Q07",
+    "query_type": "paraphrase",
+    "query": "ductile ribbed metallic reinforcement rods with high elongation for seismic zone bridges",
+    "relevant_standards": [
+      "IS 1786: 2008"
+    ],
+    "source_rationale": "Paraphrases TMT rebar using 'ribbed metallic reinforcement rods' and 'ductile/seismic'."
+  },
+  {
+    "query_id": "Q08",
+    "query_type": "direct",
+    "query": "5 HP submersible borewell pumpset with stainless steel impeller and BEE star rating for deep tubewell",
+    "relevant_standards": [
+      "IS 8034: 2018"
+    ],
+    "source_rationale": "IS 8034:2018 covers deep borewell/tubewell submersible pumpsets with SS impellers and BEE 5-star curves."
+  },
+  {
+    "query_id": "Q09",
+    "query_type": "paraphrase",
+    "query": "surface mounted single stage rotary pumping unit for clear cold agricultural irrigation water",
+    "relevant_standards": [
+      "IS 8472: 2019"
+    ],
+    "source_rationale": "IS 8472:2019 scope covers single-stage surface centrifugal pumps for clear cold water irrigation."
+  },
+  {
+    "query_id": "Q10",
+    "query_type": "paraphrase",
+    "query": "integral single-shaft motor and pump monobloc assembly up to 22 kW for domestic water boosting",
+    "relevant_standards": [
+      "IS 9079: 2018"
+    ],
+    "source_rationale": "IS 9079:2018 scope covers monobloc pumpsets with integral motor and pump casing on a single shaft up to 22 kW."
+  },
+  {
+    "query_id": "Q11",
+    "query_type": "direct",
+    "query": "industrial safety helmets hard hats with electrical insulation test up to 2200V for construction sites",
+    "relevant_standards": [
+      "IS 2925: 1984"
+    ],
+    "source_rationale": "IS 2925:1984 covers industrial safety helmets and Amendment 2 adds 2200V electrical insulation testing."
+  },
+  {
+    "query_id": "Q12",
+    "query_type": "paraphrase",
+    "query": "200 joule impact toecap protective boots with slip resistance and puncture proof sole for factory workers",
+    "relevant_standards": [
+      "IS 15298 (Part 2): 2016"
+    ],
+    "source_rationale": "IS 15298 (Part 2):2016 covers safety footwear with 200J toecap resistance and slip/penetration protection."
+  },
+  {
+    "query_id": "Q13",
+    "query_type": "paraphrase",
+    "query": "worker fall arrest body gear with 15kN static strength for elevated telecom tower maintenance",
+    "relevant_standards": [
+      "IS 3521 (Part 1): 2021"
+    ],
+    "source_rationale": "IS 3521 (Part 1):2021 specifies full body harnesses for fall arrest systems at height with 15kN static strength."
+  },
+  {
+    "query_id": "Q14",
+    "query_type": "direct",
+    "query": "PVC insulated FRLS copper wiring cables up to 1100V for building electrical installations",
+    "relevant_standards": [
+      "IS 694: 2010"
+    ],
+    "source_rationale": "IS 694:2010 covers PVC insulated FRLS cables up to 1100V for domestic/commercial wiring."
+  },
+  {
+    "query_id": "Q15",
+    "query_type": "paraphrase",
+    "query": "underground armored thermoset polyethylene insulated LT power feeder cable up to 1.1 kV",
+    "relevant_standards": [
+      "IS 7098 (Part 1): 1988"
+    ],
+    "source_rationale": "IS 7098 (Part 1):1988 covers armored XLPE (cross-linked polyethylene) insulated cables up to 1.1 kV."
+  },
+  {
+    "query_id": "Q16",
+    "query_type": "direct",
+    "query": "three phase mineral oil immersed distribution transformer 11kV with BEE energy loss levels and short circuit test",
+    "relevant_standards": [
+      "IS 1180 (Part 1): 2014"
+    ],
+    "source_rationale": "IS 1180 (Part 1):2014 covers mineral oil-immersed 3-phase distribution transformers up to 2500 kVA/33kV with BEE loss levels."
+  },
+  {
+    "query_id": "Q17",
+    "query_type": "paraphrase",
+    "query": "substation grounding electrode resistance measurement and touch step potential fault current safety",
+    "relevant_standards": [
+      "IS 3043: 2018"
+    ],
+    "source_rationale": "IS 3043:2018 scope covers earthing design, touch/step potential calculations, and earth resistance testing."
+  },
+  {
+    "query_id": "Q18",
+    "query_type": "paraphrase",
+    "query": "damp heat 85C thermal cycling 5400 Pa mechanical load and PID resistance for crystalline silicon solar panels",
+    "relevant_standards": [
+      "IS 14286: 2010 / IEC 61215: 2005",
+      "IS/IEC 61730 (Part 1 & 2): 2004"
+    ],
+    "source_rationale": "IS 14286 specifies thermal cycling, damp heat 85C/85% RH, 5400 Pa load, and PID resistance; IS/IEC 61730 is its companion safety qualification."
+  },
+  {
+    "query_id": "Q19",
+    "query_type": "direct",
+    "query": "HDPE PE 100 pressure pipes PN 10 for Jal Jeevan Mission potable drinking water supply mains",
+    "relevant_standards": [
+      "IS 4984: 2016"
+    ],
+    "source_rationale": "IS 4984:2016 covers PE 80/PE 100 HDPE potable water pressure pipes up to PN 16."
+  },
+  {
+    "query_id": "Q20",
+    "query_type": "paraphrase",
+    "query": "centrifugally cast metallic pressure mains with internal cement mortar lining and zinc coating for bulk water",
+    "relevant_standards": [
+      "IS 8329: 2000"
+    ],
+    "source_rationale": "IS 8329:2000 scope covers centrifugally cast ductile iron pipes with cement mortar lining and zinc coating."
+  },
+  {
+    "query_id": "Q21",
+    "query_type": "paraphrase",
+    "query": "luminous efficacy lumens per watt colour rendering index and L70 lumen maintenance rating for LED luminaires",
+    "relevant_standards": [
+      "IS 16107 (Part 2/Sec 1): 2012"
+    ],
+    "source_rationale": "IS 16107 (Part 2/Sec 1):2012 scope covers LED luminaire luminous efficacy, CCT, CRI, and L70 maintenance."
+  },
+  {
+    "query_id": "Q22",
+    "query_type": "direct",
+    "query": "self ballasted domestic indoor retrofit LED lamp bulbs with B22 or E27 cap safety requirements",
+    "relevant_standards": [
+      "IS 16102 (Part 1): 2012"
+    ],
+    "source_rationale": "IS 16102 (Part 1):2012 covers self-ballasted B22/E27 retrofit LED lamps for indoor/domestic lighting."
+  },
+  {
+    "query_id": "Q23",
+    "query_type": "paraphrase",
+    "query": "enclosure dust chamber and pressurized water jet ingress sealing verification test code",
+    "relevant_standards": [
+      "IS/IEC 60529: 2001"
+    ],
+    "source_rationale": "IS/IEC 60529:2001 Clauses 11-14 define dust chamber and water spray ingress protection verification."
+  },
+  {
+    "query_id": "Q24",
+    "query_type": "paraphrase",
+    "query": "fire risk classification and dielectric withstand safety qualification of photovoltaic solar modules",
+    "relevant_standards": [
+      "IS/IEC 61730 (Part 1 & 2): 2004",
+      "IS 14286: 2010 / IEC 61215: 2005"
+    ],
+    "source_rationale": "IS/IEC 61730 covers PV module fire test, dielectric withstand, and construction safety alongside IS 14286."
+  },
+  {
+    "query_id": "Q25",
+    "query_type": "paraphrase",
+    "query": "roadway lamp power supply driver protection against grid lightning spikes",
+    "relevant_standards": [
+      "IS 15885 (Part 2/Sec 13): 2012"
+    ],
+    "source_rationale": "Tests semantic match between 'roadway lamp power supply / lightning spikes' and LED controlgear surge withstand (IS 15885 Pt 2/Sec 13)."
+  },
+  {
+    "query_id": "Q26",
+    "query_type": "paraphrase",
+    "query": "headgear impact and falling debris protection for construction laborers",
+    "relevant_standards": [
+      "IS 2925: 1984"
+    ],
+    "source_rationale": "Uses 'headgear' and 'falling debris' synonyms for industrial safety helmets (IS 2925)."
+  },
+  {
+    "query_id": "Q27",
+    "query_type": "paraphrase",
+    "query": "rural drinking water plastic conduit underground pressure main",
+    "relevant_standards": [
+      "IS 4984: 2016"
+    ],
+    "source_rationale": "Uses 'plastic conduit' instead of 'HDPE pipe' for potable pressurized water mains (IS 4984:2016)."
+  },
+  {
+    "query_id": "Q28",
+    "query_type": "paraphrase",
+    "query": "submerged groundwater extraction unit for deep agricultural tubewell",
+    "relevant_standards": [
+      "IS 8034: 2018"
+    ],
+    "source_rationale": "Uses 'submerged groundwater extraction unit' instead of 'submersible pumpset' (IS 8034:2018)."
+  },
+  {
+    "query_id": "Q29",
+    "query_type": "paraphrase",
+    "query": "protective metal-cap work boots for slippery industrial refinery floors",
+    "relevant_standards": [
+      "IS 15298 (Part 2): 2016"
+    ],
+    "source_rationale": "Uses 'metal-cap work boots / slippery floors' instead of 'steel toe / safety footwear' (IS 15298 Pt 2)."
+  },
+  {
+    "query_id": "Q30",
+    "query_type": "paraphrase",
+    "query": "fault current earthing pit resistance and substation human shock safety",
+    "relevant_standards": [
+      "IS 3043: 2018"
+    ],
+    "source_rationale": "Covers earthing resistance and human protection against fault currents (IS 3043:2018)."
+  }
+]

@@ -26,6 +26,7 @@ class CapabilitiesResponse(BaseModel):
     pdf_extraction: dict[str, Any]
     ocr: OcrCapabilities
     structured_extraction: dict[str, Any]
+    semantic_retrieval: dict[str, Any] = Field(default_factory=dict)
     limits: dict[str, int]
 
 

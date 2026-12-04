@@ -58,7 +58,7 @@ export const createApp = (options = {}) => {
         pdfTextExtraction: true,
         pageIndexedExtraction: Boolean(pyCaps.available && pyCaps.pdf_extraction?.page_indexed),
         ocr: Boolean(pyCaps.available && pyCaps.ocr?.available),
-        semanticRetrieval: false,
+        semanticRetrieval: Boolean(pyCaps.available && pyCaps.semantic_retrieval?.faiss_available),
         llmConfigured: Boolean(process.env.GEMINI_API_KEY),
         aiMicroserviceConfigured: pyCaps.configured,
         aiMicroserviceAvailable: pyCaps.available

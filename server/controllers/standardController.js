@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Standard } from '../models/Standard.js';
 import { INDIAN_STANDARDS_DATABASE } from '../services/standardsData.js';
+import { retrieveStandardsWithPythonService } from '../services/aiClient.js';
 
 export const seedStandardsIfEmpty = async () => {
   try {
@@ -57,9 +58,64 @@ export const searchStandards = async (req, res) => {
       status = '',
       year = '',
       certification = '',
+      mode = 'hybrid',
       limit = 50,
       page = 1
     } = req.query;
+
+    // Optional semantic/hybrid retrieval via Python FastAPI when query is present
+    if (q.trim() && mode !== 'keyword') {
+      const pyRet = await retrieveStandardsWithPythonService(q.trim(), {
+        topK: Math.min(Number(limit) || 23, 23),
+        mode: ['tfidf', 'semantic', 'hybrid'].includes(mode) ? mode : 'hybrid',
+        filters: {
+          category: category && category !== 'All' ? category : null,
+          status: status && status !== 'All' ? status : null,
+          qco_only: certification === 'Mandatory',
+          min_year: year && year !== 'All' ? Number(year) : null
+        },
+        includeChunks: true,
+        chunkTopK: 3
+      });
+
+      if (pyRet.usedPythonService && pyRet.data?.results) {
+        const enriched = pyRet.data.results
+          .map((item) => {
+            const base = INDIAN_STANDARDS_DATABASE.find(
+              (s) => s.standardNumber === item.standard_number
+            );
+            if (!base) return null;
+            if (industry && industry !== 'All' && !base.industry.toLowerCase().includes(industry.toLowerCase())) {
+              return null;
+            }
+            if (certification === 'CRS' && !base.certification?.scheme?.includes('CRS')) return null;
+            if (certification === 'ISI' && !base.certification?.scheme?.includes('ISI')) return null;
+            return {
+              ...base,
+              retrievalMeta: {
+                score: item.score,
+                keywordScore: item.keyword_score,
+                tfidfScore: item.tfidf_score,
+                semanticScore: item.semantic_score,
+                hybridScore: item.hybrid_score,
+                matchedKeywords: item.matched_keywords,
+                retrievalMethod: item.retrieval_method
+              }
+            };
+          })
+          .filter(Boolean);
+
+        return res.json({
+          total: enriched.length,
+          page: Number(page),
+          retrievalMode: pyRet.data.mode,
+          embeddingModel: pyRet.data.embedding_model,
+          latencyMs: pyRet.data.latency_ms,
+          evidenceChunks: pyRet.data.evidence_chunks || [],
+          standards: enriched
+        });
+      }
+    }
 
     let results = [];
 

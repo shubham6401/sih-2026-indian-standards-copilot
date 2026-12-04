@@ -207,4 +207,24 @@ describe('Phase B — Node.js to Python FastAPI Bridge & Graceful Fallback', () 
     assert.equal(errPayload.message.includes('127.0.0.1'), false);
     assert.equal(errPayload.stack, undefined);
   });
+
+  it('routes /api/standards/search?mode=hybrid to Python FAISS retrieval when available and falls back when down', async () => {
+    process.env.AI_SERVICE_URL = pyUrl;
+    process.env.AI_SERVICE_REQUEST_TIMEOUT_MS = '10000';
+
+    const semRes = await fetch(`${nodeUrl}/api/standards/search?q=transient%20overvoltage%20roadway%20illumination&mode=hybrid`);
+    assert.equal(semRes.status, 200);
+    const semData = await semRes.json();
+    assert.equal(semData.retrievalMode, 'hybrid');
+    assert.ok(Array.isArray(semData.standards) && semData.standards.length >= 1);
+    assert.ok(semData.standards[0].retrievalMeta);
+
+    // Fallback check when AI service URL points to closed port
+    const closedPort = await getFreePort();
+    process.env.AI_SERVICE_URL = `http://127.0.0.1:${closedPort}`;
+    const fbRes = await fetch(`${nodeUrl}/api/standards/search?q=cement&mode=hybrid`);
+    assert.equal(fbRes.status, 200);
+    const fbData = await fbRes.json();
+    assert.ok(fbData.standards.some(s => s.standardNumber.includes('269')));
+  });
 });

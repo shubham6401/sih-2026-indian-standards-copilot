@@ -1,0 +1,33 @@
+{
+  "standards_count": 23,
+  "categories_count": 12,
+  "category_distribution": {
+    "LED Lighting": 4,
+    "Pumps & Water Equipment": 3,
+    "Personal Protective Equipment": 3,
+    "Cement & Building Materials": 2,
+    "Electrical Cables": 2,
+    "Solar & Renewable Energy": 2,
+    "Pipes & Water Supply": 2,
+    "Testing & Enclosures": 1,
+    "Construction & Concrete": 1,
+    "Steel & Construction Materials": 1,
+    "Electrical Equipment": 1,
+    "Electrical Safety & Installation": 1
+  },
+  "qco_mandatory_count": 20,
+  "standards_word_count": {
+    "mean": 134.17,
+    "median": 130.0,
+    "min": 87,
+    "max": 196
+  },
+  "tender_pdfs_count": 6,
+  "document_chunks_count": 96,
+  "chunk_word_count": {
+    "mean": 99.51,
+    "median": 118.5,
+    "min": 45,
+    "max": 120
+  }
+}

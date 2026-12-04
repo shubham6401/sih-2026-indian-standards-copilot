@@ -150,3 +150,58 @@ export const extractPdfWithPythonService = async (
     };
   }
 };
+
+/**
+ * Call Python FastAPI POST /retrieve for semantic/hybrid search over FAISS + TF-IDF.
+ * Falls back gracefully when AI_SERVICE_URL is unset, unreachable, or times out.
+ */
+export const retrieveStandardsWithPythonService = async (
+  query,
+  options = {},
+  overrides = {}
+) => {
+  const cfg = getAiServiceConfig(overrides);
+  if (!cfg.configured) {
+    return { usedPythonService: false, fallbackReason: 'AI_SERVICE_URL not configured' };
+  }
+
+  const cleanQuery = String(query || '').trim();
+  if (cleanQuery.length < 2) {
+    return { usedPythonService: false, fallbackReason: 'Query too short for semantic retrieval' };
+  }
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.internalApiKey) {
+    headers['x-ai-service-key'] = cfg.internalApiKey;
+  }
+
+  try {
+    const res = await fetch(`${cfg.baseUrl}/retrieve`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        query: cleanQuery.slice(0, 4000),
+        top_k: Number(options.topK) || 5,
+        mode: options.mode || 'hybrid',
+        alpha: options.alpha !== undefined ? Number(options.alpha) : 0.65,
+        filters: options.filters || null,
+        include_chunks: options.includeChunks !== false,
+        chunk_top_k: Number(options.chunkTopK) || 3
+      }),
+      signal: AbortSignal.timeout(cfg.requestTimeoutMs)
+    });
+
+    if (!res.ok) {
+      return { usedPythonService: false, fallbackReason: `Python retrieval returned HTTP ${res.status}` };
+    }
+
+    const data = await res.json();
+    return { usedPythonService: true, data };
+  } catch (err) {
+    const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    return {
+      usedPythonService: false,
+      fallbackReason: isTimeout ? 'Python retrieval timed out' : 'Python retrieval unavailable'
+    };
+  }
+};

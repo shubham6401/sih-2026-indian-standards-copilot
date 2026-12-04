@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from app.config import settings
 from app.schemas.document import CapabilitiesResponse, HealthResponse
 from app.services.ocr_service import get_ocr_status
+from app.services.retrieval_service import retriever
 
 router = APIRouter(tags=["Health & Capabilities"])
 
@@ -44,6 +45,7 @@ def capabilities() -> CapabilitiesResponse:
             "mode": "deterministic_rule_and_regex",
             "source_page_grounding": True,
         },
+        semantic_retrieval=retriever.get_status(),
         limits={
             "max_file_size_bytes": settings.max_file_size_bytes,
             "max_pages": settings.max_pages,

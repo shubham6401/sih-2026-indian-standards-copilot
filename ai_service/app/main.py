@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.routes.documents import router as documents_router
 from app.routes.health import router as health_router
+from app.routes.retrieval import router as retrieval_router
 
 
 def create_app() -> FastAPI:
@@ -25,6 +26,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(documents_router)
+    app.include_router(retrieval_router)
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
