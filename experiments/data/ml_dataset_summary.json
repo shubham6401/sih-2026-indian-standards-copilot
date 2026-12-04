@@ -1,0 +1,32 @@
+{
+  "total_samples": 167,
+  "train_cv_samples": 137,
+  "heldout_eval_samples": 30,
+  "num_domains": 6,
+  "train_cv_domain_counts": {
+    "Electrical Power & Safety": 47,
+    "Pumps & Water Supply": 27,
+    "Lighting & Luminaires": 26,
+    "Civil, Cement & Structural Steel": 22,
+    "Personal Protective Equipment": 9,
+    "Solar & Renewable Energy": 6
+  },
+  "heldout_domain_counts": {
+    "Pumps & Water Supply": 7,
+    "Electrical Power & Safety": 6,
+    "Lighting & Luminaires": 5,
+    "Civil, Cement & Structural Steel": 5,
+    "Personal Protective Equipment": 5,
+    "Solar & Renewable Energy": 2
+  },
+  "unique_source_groups_train_cv": 29,
+  "origin_counts": {
+    "specimen_pdf_chunk": 68,
+    "standards_corpus_scope": 23,
+    "standards_corpus_companion": 23,
+    "standards_corpus_keywords": 23,
+    "curated_query_paraphrase": 21,
+    "curated_query_direct": 9
+  },
+  "sufficiency_assessment": "Dataset is small (under 200 traceable samples across 6 procurement domains, with Personal Protective Equipment and Solar & Renewable Energy represented only in standards metadata and not in PDF specimens). Classical linear models with TF-IDF and group-isolated CV are appropriate; deep fine-tuning is NOT justified."
+}

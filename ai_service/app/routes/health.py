@@ -8,6 +8,7 @@ from app.config import settings
 from app.schemas.document import CapabilitiesResponse, HealthResponse
 from app.services.ocr_service import get_ocr_status
 from app.services.retrieval_service import retriever
+from app.services.ml_service import ml_service
 
 router = APIRouter(tags=["Health & Capabilities"])
 
@@ -46,6 +47,7 @@ def capabilities() -> CapabilitiesResponse:
             "source_page_grounding": True,
         },
         semantic_retrieval=retriever.get_status(),
+        ml_classification=ml_service.get_status(),
         limits={
             "max_file_size_bytes": settings.max_file_size_bytes,
             "max_pages": settings.max_pages,

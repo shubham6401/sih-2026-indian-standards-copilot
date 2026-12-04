@@ -1,0 +1,282 @@
+{
+  "dataset": {
+    "total_samples": 167,
+    "train_cv_samples": 137,
+    "heldout_eval_samples": 30,
+    "num_domains": 6,
+    "train_cv_domain_counts": {
+      "Electrical Power & Safety": 47,
+      "Pumps & Water Supply": 27,
+      "Lighting & Luminaires": 26,
+      "Civil, Cement & Structural Steel": 22,
+      "Personal Protective Equipment": 9,
+      "Solar & Renewable Energy": 6
+    },
+    "heldout_domain_counts": {
+      "Pumps & Water Supply": 7,
+      "Electrical Power & Safety": 6,
+      "Lighting & Luminaires": 5,
+      "Civil, Cement & Structural Steel": 5,
+      "Personal Protective Equipment": 5,
+      "Solar & Renewable Energy": 2
+    },
+    "unique_source_groups_train_cv": 29,
+    "origin_counts": {
+      "specimen_pdf_chunk": 68,
+      "standards_corpus_scope": 23,
+      "standards_corpus_companion": 23,
+      "standards_corpus_keywords": 23,
+      "curated_query_paraphrase": 21,
+      "curated_query_direct": 9
+    },
+    "sufficiency_assessment": "Dataset is small (under 200 traceable samples across 6 procurement domains, with Personal Protective Equipment and Solar & Renewable Energy represented only in standards metadata and not in PDF specimens). Classical linear models with TF-IDF and group-isolated CV are appropriate; deep fine-tuning is NOT justified."
+  },
+  "deployed_classifier": "tfidf_logreg",
+  "labels": [
+    "Civil, Cement & Structural Steel",
+    "Electrical Power & Safety",
+    "Lighting & Luminaires",
+    "Personal Protective Equipment",
+    "Pumps & Water Supply",
+    "Solar & Renewable Energy"
+  ],
+  "model_comparison": [
+    {
+      "model": "dummy_majority",
+      "cv_group_accuracy": 0.3431,
+      "cv_group_macro_f1": 0.0851,
+      "cv_group_weighted_f1": 0.1753,
+      "heldout_accuracy": 0.2,
+      "heldout_macro_precision": 0.0333,
+      "heldout_macro_recall": 0.1667,
+      "heldout_macro_f1": 0.0556,
+      "heldout_weighted_f1": 0.0667
+    },
+    {
+      "model": "tfidf_logreg",
+      "cv_group_accuracy": 0.6642,
+      "cv_group_macro_f1": 0.7287,
+      "cv_group_weighted_f1": 0.67,
+      "heldout_accuracy": 0.9333,
+      "heldout_macro_precision": 0.963,
+      "heldout_macro_recall": 0.9389,
+      "heldout_macro_f1": 0.9455,
+      "heldout_weighted_f1": 0.9341
+    },
+    {
+      "model": "tfidf_linear_svc",
+      "cv_group_accuracy": 0.7007,
+      "cv_group_macro_f1": 0.7661,
+      "cv_group_weighted_f1": 0.7062,
+      "heldout_accuracy": 0.9667,
+      "heldout_macro_precision": 0.9792,
+      "heldout_macro_recall": 0.9667,
+      "heldout_macro_f1": 0.9704,
+      "heldout_weighted_f1": 0.9659
+    },
+    {
+      "model": "tfidf_random_forest",
+      "cv_group_accuracy": 0.562,
+      "cv_group_macro_f1": 0.5993,
+      "cv_group_weighted_f1": 0.5666,
+      "heldout_accuracy": 0.7333,
+      "heldout_macro_precision": 0.8307,
+      "heldout_macro_recall": 0.7579,
+      "heldout_macro_f1": 0.756,
+      "heldout_weighted_f1": 0.7258
+    },
+    {
+      "model": "minilm_embeddings_logreg",
+      "cv_group_accuracy": 0.6642,
+      "cv_group_macro_f1": 0.7093,
+      "cv_group_weighted_f1": 0.66,
+      "heldout_accuracy": 0.9667,
+      "heldout_macro_precision": 0.9792,
+      "heldout_macro_recall": 0.9722,
+      "heldout_macro_f1": 0.9737,
+      "heldout_weighted_f1": 0.9663
+    }
+  ],
+  "heldout_classification_report": {
+    "Civil, Cement & Structural Steel": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "Electrical Power & Safety": {
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.9090909090909091,
+      "support": 6.0
+    },
+    "Lighting & Luminaires": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1-score": 0.8888888888888888,
+      "support": 5.0
+    },
+    "Personal Protective Equipment": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "Pumps & Water Supply": {
+      "precision": 0.7777777777777778,
+      "recall": 1.0,
+      "f1-score": 0.875,
+      "support": 7.0
+    },
+    "Solar & Renewable Energy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "accuracy": 0.9333333333333333,
+    "macro avg": {
+      "precision": 0.9629629629629629,
+      "recall": 0.938888888888889,
+      "f1-score": 0.9454966329966329,
+      "support": 30.0
+    },
+    "weighted avg": {
+      "precision": 0.9481481481481481,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.9341329966329965,
+      "support": 30.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Civil, Cement & Structural Steel",
+      "Electrical Power & Safety",
+      "Lighting & Luminaires",
+      "Personal Protective Equipment",
+      "Pumps & Water Supply",
+      "Solar & Renewable Energy"
+    ],
+    "matrix": [
+      [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ]
+  },
+  "heldout_errors": [
+    {
+      "sample_id": "Q02",
+      "query": "transient overvoltage suppression and dust-water ingress sealing for outdoor roadway illumination fixtures",
+      "true_domain": "Lighting & Luminaires",
+      "predicted_domain": "Pumps & Water Supply"
+    },
+    {
+      "sample_id": "Q23",
+      "query": "enclosure dust chamber and pressurized water jet ingress sealing verification test code",
+      "true_domain": "Electrical Power & Safety",
+      "predicted_domain": "Pumps & Water Supply"
+    }
+  ],
+  "anomaly_detection": {
+    "model": "IsolationForest(contamination=0.05) on complete spec texts",
+    "training_samples": 91,
+    "features": [
+      "word_count",
+      "char_count",
+      "is_ref_count",
+      "has_testing_clause",
+      "has_cert_clause",
+      "has_numeric_rating"
+    ],
+    "isolation_forest_directional_probe_accuracy": 0.0,
+    "probe_results": [
+      {
+        "text": "We need a water pump.",
+        "expected_anomalous": true,
+        "predicted_anomalous": false,
+        "decision_score": 0.0247
+      },
+      {
+        "text": "Supply steel bars.",
+        "expected_anomalous": true,
+        "predicted_anomalous": false,
+        "decision_score": 0.0247
+      },
+      {
+        "text": "LED lights needed for office.",
+        "expected_anomalous": true,
+        "predicted_anomalous": false,
+        "decision_score": 0.0247
+      },
+      {
+        "text": "Supply of 100W Outdoor LED Street Light conforming to IS 10322 (Part 5/Sec 3): 2012 with I",
+        "expected_anomalous": false,
+        "predicted_anomalous": true,
+        "decision_score": -0.0357
+      },
+      {
+        "text": "53 Grade Ordinary Portland Cement conforming to IS 269: 2015 (53 MPa compressive strength)",
+        "expected_anomalous": false,
+        "predicted_anomalous": true,
+        "decision_score": -0.0417
+      },
+      {
+        "text": "Fe 500D TMT steel reinforcement bars conforming to IS 1786: 2008, tensile test per IS 1608",
+        "expected_anomalous": false,
+        "predicted_anomalous": true,
+        "decision_score": -0.0085
+      }
+    ],
+    "finding": "Empirically, undirected IsolationForest achieved 0.0 directional probe accuracy because compact, high-density 30-word specs appear just as statistically distant from 120-word PDF chunks as sparse 4-word inputs. Therefore production uses IsolationForest strictly as a statistical distribution-shift signal paired with an explicit directional completeness_ratio."
+  },
+  "limitations": [
+    "Dataset is small (under 200 traceable samples across 6 procurement domains, with Personal Protective Equipment and Solar & Renewable Energy represented only in standards metadata and not in PDF specimens). Classical linear models with TF-IDF and group-isolated CV are appropriate; deep fine-tuning is NOT justified.",
+    "Held-out evaluation size is 30 curated queries; per-class support is small (2\u20137 samples per domain).",
+    "Group-isolated CV score is substantially stricter than random split because PDF chunks and standard definitions come from distinct text styles."
+  ]
+}

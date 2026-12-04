@@ -1,0 +1,60 @@
+{
+  "model": "PyTorch DomainMLP (384 -> 64 -> 6) on frozen MiniLM embeddings",
+  "train_samples": 116,
+  "val_samples": 21,
+  "heldout_samples": 30,
+  "epochs_run": 80,
+  "best_val_loss": 0.4424,
+  "heldout_accuracy": 0.9333,
+  "heldout_macro_f1": 0.9426,
+  "heldout_weighted_f1": 0.9326,
+  "loss_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.7861,
+      "val_loss": 1.8374
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.3758,
+      "val_loss": 1.5896
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.9358,
+      "val_loss": 1.4285
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.663,
+      "val_loss": 1.0287
+    },
+    {
+      "epoch": 40,
+      "train_loss": 0.4307,
+      "val_loss": 0.7387
+    },
+    {
+      "epoch": 50,
+      "train_loss": 0.3209,
+      "val_loss": 0.582
+    },
+    {
+      "epoch": 60,
+      "train_loss": 0.2359,
+      "val_loss": 0.5012
+    },
+    {
+      "epoch": 70,
+      "train_loss": 0.224,
+      "val_loss": 0.4898
+    },
+    {
+      "epoch": 80,
+      "train_loss": 0.1735,
+      "val_loss": 0.4484
+    }
+  ],
+  "checkpoint_path": "ai_service/models/pytorch_domain_probe.pt",
+  "conclusion": "Evaluates whether a shallow PyTorch MLP improves over Scikit-learn LogisticRegression on the exact same frozen embeddings. On <200 training examples, linear models remain preferable for lower variance, interpretability, and zero PyTorch runtime footprint."
+}
