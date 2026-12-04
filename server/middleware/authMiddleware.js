@@ -1,7 +1,36 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 
-export const JWT_SECRET = process.env.JWT_SECRET || 'indian_standards_procurement_jwt_secret_key_2026';
+let ephemeralDevSecret = null;
+let warnedMissingSecret = false;
+
+/**
+ * Resolve JWT signing secret without relying on an insecure hardcoded fallback.
+ * - Production/Vercel: requires process.env.JWT_SECRET (>= 16 chars).
+ * - Development/Test: generates a random per-process ephemeral secret if unset.
+ */
+export const getJwtSecret = () => {
+  const configured = process.env.JWT_SECRET ? process.env.JWT_SECRET.trim() : '';
+  if (configured.length >= 16) {
+    return configured;
+  }
+
+  const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  if (isProd) {
+    throw new Error('Server configuration error: JWT_SECRET must be set (minimum 16 characters) in production.');
+  }
+
+  if (!ephemeralDevSecret) {
+    ephemeralDevSecret = crypto.randomBytes(32).toString('hex');
+    if (!warnedMissingSecret) {
+      warnedMissingSecret = true;
+      console.warn('[Security] JWT_SECRET not set or < 16 chars; using an ephemeral random secret for this process.');
+    }
+  }
+
+  return ephemeralDevSecret;
+};
 
 export const normalizeRoleKey = (role = '') => {
   const r = String(role).trim().toLowerCase();
@@ -45,7 +74,7 @@ export const generateToken = (user) => {
       organization: user.organizationName || user.organization || '',
       isDemo
     },
-    JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: '30d' }
   );
 };
@@ -56,7 +85,7 @@ export const protect = async (req, res, next) => {
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, JWT_SECRET);
+      const decoded = jwt.verify(token, getJwtSecret());
 
       if (decoded) {
         let dbUser = null;
@@ -68,6 +97,8 @@ export const protect = async (req, res, next) => {
 
         if (dbUser) {
           req.user = dbUser.toObject ? dbUser.toObject() : dbUser;
+          delete req.user.password;
+          delete req.user.passwordHash;
           if (isDemoEmailOrId(req.user.email, req.user._id)) {
             req.user.isDemo = true;
           }
@@ -89,6 +120,9 @@ export const protect = async (req, res, next) => {
         return next();
       }
     } catch (error) {
+      if (error.message?.includes('Server configuration error')) {
+        return res.status(500).json({ message: error.message });
+      }
       return res.status(401).json({ message: 'Not authorized, invalid token' });
     }
   }
@@ -100,7 +134,7 @@ export const optionalAuth = async (req, res, next) => {
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
       const token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, JWT_SECRET);
+      const decoded = jwt.verify(token, getJwtSecret());
       if (decoded) {
         let dbUser = null;
         try {
@@ -110,7 +144,9 @@ export const optionalAuth = async (req, res, next) => {
         } catch (e) {}
 
         if (dbUser) {
-          req.user = dbUser;
+          req.user = dbUser.toObject ? dbUser.toObject() : dbUser;
+          delete req.user.password;
+          delete req.user.passwordHash;
         } else {
           req.user = {
             _id: decoded.id,

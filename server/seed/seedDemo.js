@@ -38,13 +38,10 @@ export const seedDemoDatabase = async (cleanWipe = true) => {
     const userMap = new Map();
 
     for (const u of DEMO_USERS) {
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(u.password, salt);
-
       const user = await User.create({
         name: u.name,
         email: u.email.toLowerCase(),
-        password: hashedPassword,
+        password: u.password,
         organization: u.organization,
         organizationName: u.organization,
         accountType: u.accountType,

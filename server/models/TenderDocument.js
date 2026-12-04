@@ -2,9 +2,24 @@ import mongoose from 'mongoose';
 
 const tenderDocumentSchema = new mongoose.Schema({
   userId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: mongoose.Schema.Types.Mixed,
     ref: 'User',
     required: false,
+    index: true,
+  },
+  userEmail: {
+    type: String,
+    trim: true,
+    default: '',
+    index: true,
+  },
+  organization: {
+    type: String,
+    default: '',
+  },
+  isDemo: {
+    type: Boolean,
+    default: false,
     index: true,
   },
   originalName: {
@@ -18,6 +33,10 @@ const tenderDocumentSchema = new mongoose.Schema({
   size: {
     type: Number,
     required: true,
+  },
+  totalPages: {
+    type: Number,
+    default: 1,
   },
   extractedText: {
     type: String,
@@ -34,7 +53,7 @@ const tenderDocumentSchema = new mongoose.Schema({
     default: 'uploaded',
   },
   analysisId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: mongoose.Schema.Types.Mixed,
     ref: 'Analysis',
     default: null,
   }

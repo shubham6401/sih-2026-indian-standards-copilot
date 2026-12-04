@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { SavedStandard } from '../models/SavedStandard.js';
 import { INDIAN_STANDARDS_DATABASE } from '../services/standardsData.js';
 
@@ -31,9 +32,14 @@ export const saveStandard = async (req, res) => {
     };
 
     let saved = null;
-    try {
-      saved = await SavedStandard.create(recordData);
-    } catch (e) {
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        saved = await SavedStandard.create(recordData);
+      } catch (e) {
+        saved = { _id: 'saved_' + Date.now(), ...recordData };
+        memorySavedStandards.unshift(saved);
+      }
+    } else {
       saved = { _id: 'saved_' + Date.now(), ...recordData };
       memorySavedStandards.unshift(saved);
     }
@@ -54,10 +60,12 @@ export const getSavedStandards = async (req, res) => {
     const userId = user._id;
     let list = [];
 
-    try {
-      list = await SavedStandard.find({ userId }).sort({ createdAt: -1 });
-    } catch (e) {
-      list = [];
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        list = await SavedStandard.find({ userId }).sort({ createdAt: -1 });
+      } catch (e) {
+        list = [];
+      }
     }
 
     if (!list || list.length === 0) {
@@ -73,11 +81,38 @@ export const getSavedStandards = async (req, res) => {
 export const removeSavedStandard = async (req, res) => {
   try {
     const { id } = req.params;
-    try {
-      await SavedStandard.findByIdAndDelete(id);
-    } catch (e) {
+    const userId = req.user?._id ? String(req.user._id) : null;
+
+    let deleted = false;
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        const existing = await SavedStandard.findById(id);
+        if (existing) {
+          if (existing.userId && userId && String(existing.userId) !== userId) {
+            return res.status(403).json({ message: 'Access denied: You cannot remove another user\'s saved standard.' });
+          }
+          await SavedStandard.findByIdAndDelete(id);
+          deleted = true;
+        }
+      } catch (e) {
+        // Fall through to in-memory store
+      }
+    }
+
+    if (!deleted) {
       const idx = memorySavedStandards.findIndex(s => String(s._id) === String(id) || s.standardNumber === id);
-      if (idx !== -1) memorySavedStandards.splice(idx, 1);
+      if (idx !== -1) {
+        const memItem = memorySavedStandards[idx];
+        if (memItem.userId && userId && String(memItem.userId) !== userId) {
+          return res.status(403).json({ message: 'Access denied: You cannot remove another user\'s saved standard.' });
+        }
+        memorySavedStandards.splice(idx, 1);
+        deleted = true;
+      }
+    }
+
+    if (!deleted) {
+      return res.status(404).json({ message: 'Saved standard not found.' });
     }
 
     return res.json({ success: true, message: 'Standard removed from saved library.' });

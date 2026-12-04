@@ -4,9 +4,9 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 
 export const ClarificationDialog = ({ ambiguityDetails, onContinue, onCancel }) => {
-  if (!ambiguityDetails) return null;
-
   const [selectedAnswers, setSelectedAnswers] = useState({});
+
+  if (!ambiguityDetails) return null;
 
   const handleSelectOption = (questionId, value) => {
     setSelectedAnswers(prev => ({

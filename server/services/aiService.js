@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { INDIAN_STANDARDS_DATABASE } from './standardsData.js';
 
 // Bilingual Dictionary for Hindi and Hinglish keywords
@@ -88,6 +87,7 @@ export const checkAmbiguityAndMissingInfo = (text = '', category = '') => {
   if (isPumpQuery && !hasPumpSpecifics) {
     return {
       isAmbiguous: true,
+      detectedEntity: 'Water Pump',
       title: 'More Information Required to Identify Applicable Indian Standard',
       reason: 'The procurement requirement "Water Pump" is too ambiguous. Indian Standards (IS 8472, IS 8034, IS 9079) differentiate heavily based on pump mechanism, installation depth, and fluid type.',
       clarificationQuestions: [
@@ -484,6 +484,9 @@ export const findRelevantStandards = async (inputSpec = '', category = '', exter
       success: true,
       requiresClarification: true,
       detectedLanguage: detectedLang,
+      clarificationMessage: ambiguityCheck.reason,
+      clarificationQuestions: ambiguityCheck.clarificationQuestions,
+      detectedEntity: ambiguityCheck.detectedEntity || 'Procurement Item',
       ambiguityDetails: ambiguityCheck,
       extractedRequirements: []
     };
@@ -749,12 +752,20 @@ export const findRelevantStandards = async (inputSpec = '', category = '', exter
     riskCautionNote: `AI-generated decision support. Recommendation relevance scores and certification requirements do not constitute legal advice. Tender authorities must confirm current edition and amendment validity on the official BIS portal (bis.gov.in).`
   };
 
+  const requirementEvidence = extractRequirementEvidence(inputSpec, primaryStandards);
+
   return {
     success: true,
     requiresClarification: false,
     detectedLanguage: detectedLang,
+    detectedProduct: structuredData.detectedProduct,
+    detectedCategory: structuredData.detectedCategory,
     overallConfidence,
+    confidenceScore: overallConfidence,
     overallConfidenceLabel,
+    confidenceLabel: overallConfidenceLabel,
+    explanation: aiExplanation.summary,
+    requirementEvidence,
     structuredRequirements: structuredData.structuredItems,
     extractedRequirements: structuredData.structuredItems.map(s => ({ tag: s.value, category: s.category, importance: 'Critical' })),
     primaryStandards,
@@ -770,6 +781,34 @@ export const findRelevantStandards = async (inputSpec = '', category = '', exter
     aiExplanation
   };
 };
+
+function extractRequirementEvidence(rawInput = '', primaryStandards = []) {
+  const sentences = String(rawInput)
+    .split(/[\n.;]+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 6);
+
+  if (sentences.length === 0) return [];
+
+  const evidence = [];
+  for (const std of primaryStandards.slice(0, 3)) {
+    const terms = [
+      std.standardNumber.split(':')[0].toLowerCase(),
+      ...(std.keywords || []).map(k => k.toLowerCase())
+    ];
+    const matchedSentence = sentences.find(sent => {
+      const lowerSent = sent.toLowerCase();
+      return terms.some(t => t.length > 2 && lowerSent.includes(t));
+    }) || sentences[0];
+
+    evidence.push({
+      standardNumber: std.standardNumber,
+      excerpt: matchedSentence.slice(0, 240),
+      source: 'Input Specification'
+    });
+  }
+  return evidence;
+}
 
 function generateWhyRecommended(std, rawInput) {
   const stdNum = std.standardNumber;

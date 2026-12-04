@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Analysis } from '../models/Analysis.js';
 import { memoryAnalyses } from './analysisController.js';
 import { normalizeRoleKey } from '../middleware/authMiddleware.js';
@@ -7,17 +8,19 @@ export const getReportData = async (req, res) => {
     const { id } = req.params;
     let analysis = null;
 
-    try {
-      if (id.match(/^[0-9a-fA-F]{24}$/)) {
-        analysis = await Analysis.findById(id);
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        if (id.match(/^[0-9a-fA-F]{24}$/)) {
+          analysis = await Analysis.findById(id);
+        }
+        if (!analysis) {
+          analysis = await Analysis.findOne({
+            $or: [{ _id: id }, { demoKey: id }]
+          });
+        }
+      } catch (e) {
+        // Fallback
       }
-      if (!analysis) {
-        analysis = await Analysis.findOne({
-          $or: [{ _id: id }, { demoKey: id }]
-        });
-      }
-    } catch (e) {
-      // Fallback
     }
 
     if (!analysis) {
@@ -86,27 +89,45 @@ export const deleteReport = async (req, res) => {
     }
 
     let existing = null;
-    try {
-      existing = await Analysis.findById(id);
-    } catch (e) {}
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        if (mongoose.Types.ObjectId.isValid(id)) {
+          existing = await Analysis.findById(id);
+        }
+        if (!existing) {
+          existing = await Analysis.findOne({ $or: [{ _id: id }, { demoKey: id }] });
+        }
+      } catch (e) {}
+    }
     if (!existing) {
       existing = memoryAnalyses.find(a => String(a._id) === String(id) || a.demoKey === id);
     }
 
-    if (existing && !existing.isDemo && !existing.demoKey) {
-      const isOwner = existing.userId && String(existing.userId) === String(user._id);
-      const userRoleKey = normalizeRoleKey(user.role || user.accountType);
+    if (!existing) {
+      return res.status(404).json({ message: 'Report not found.' });
+    }
+
+    const userRoleKey = normalizeRoleKey(user.role || user.accountType);
+    if (existing.isDemo || existing.demoKey) {
+      if (!user.isDemo && userRoleKey !== 'admin') {
+        return res.status(403).json({ message: 'Access denied: Only demo accounts or admins can delete demo reports.' });
+      }
+    } else {
+      const isOwner = (existing.userId && String(existing.userId) === String(user._id)) ||
+                      (existing.userEmail && user.email && existing.userEmail.toLowerCase() === user.email.toLowerCase());
       const userOrg = (user.organizationName || user.organization || '').trim();
-      const isOrgAdmin = userRoleKey === 'admin' || (existing.organization === userOrg && userRoleKey !== 'procurement_officer');
+      const isOrgAdmin = userRoleKey === 'admin' || (userOrg && existing.organization === userOrg && userRoleKey !== 'procurement_officer');
 
       if (!isOwner && !isOrgAdmin) {
         return res.status(403).json({ message: 'Access denied: You cannot delete this report.' });
       }
     }
 
-    try {
-      await Analysis.findByIdAndDelete(id);
-    } catch (e) {}
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        await Analysis.findByIdAndDelete(existing._id);
+      } catch (e) {}
+    }
 
     const idx = memoryAnalyses.findIndex(a => String(a._id) === String(id) || a.demoKey === id);
     if (idx !== -1) {

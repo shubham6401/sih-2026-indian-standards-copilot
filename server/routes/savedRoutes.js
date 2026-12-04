@@ -5,10 +5,11 @@ import {
   removeSavedStandard
 } from '../controllers/savedStandardsController.js';
 import { optionalAuth } from '../middleware/authMiddleware.js';
+import { validateSavedStandard } from '../middleware/validateMiddleware.js';
 
 const router = express.Router();
 
-router.post('/', optionalAuth, saveStandard);
+router.post('/', optionalAuth, validateSavedStandard, saveStandard);
 router.get('/', optionalAuth, getSavedStandards);
 router.delete('/:id', optionalAuth, removeSavedStandard);
 

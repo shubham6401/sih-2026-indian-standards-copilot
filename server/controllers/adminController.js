@@ -3,6 +3,8 @@ import { User } from '../models/User.js';
 import { Analysis } from '../models/Analysis.js';
 import { Standard } from '../models/Standard.js';
 import { memoryAnalyses } from './analysisController.js';
+import { getDBStatus } from '../config/db.js';
+import { sanitizeUser } from './authController.js';
 import { INDIAN_STANDARDS_DATABASE } from '../services/standardsData.js';
 import { DEMO_USERS } from '../seed/demoData.js';
 import {
@@ -55,8 +57,9 @@ export const getUsers = async (req, res) => {
           count = memoryAnalyses.filter(a => a.userEmail === u.email).length;
         }
 
+        const cleanUser = sanitizeUser(uObj);
         return {
-          ...uObj,
+          ...cleanUser,
           analysesCount: count
         };
       })
@@ -78,20 +81,22 @@ export const getPlatformStats = async (req, res) => {
     let totalAnalyses = memoryAnalyses.length;
     let totalStandards = INDIAN_STANDARDS_DATABASE.length;
 
-    try {
-      const dbUserCount = await User.countDocuments();
-      if (dbUserCount > 0) totalUsers = dbUserCount;
-    } catch (e) {}
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        const dbUserCount = await User.countDocuments();
+        if (dbUserCount > 0) totalUsers = dbUserCount;
+      } catch (e) {}
 
-    try {
-      const dbAnalysisCount = await Analysis.countDocuments();
-      if (dbAnalysisCount > 0) totalAnalyses = dbAnalysisCount;
-    } catch (e) {}
+      try {
+        const dbAnalysisCount = await Analysis.countDocuments();
+        if (dbAnalysisCount > 0) totalAnalyses = dbAnalysisCount;
+      } catch (e) {}
 
-    try {
-      const dbStdCount = await Standard.countDocuments();
-      if (dbStdCount > 0) totalStandards = dbStdCount;
-    } catch (e) {}
+      try {
+        const dbStdCount = await Standard.countDocuments();
+        if (dbStdCount > 0) totalStandards = dbStdCount;
+      } catch (e) {}
+    }
 
     return res.json({
       success: true,
@@ -101,9 +106,10 @@ export const getPlatformStats = async (req, res) => {
         reportsGenerated: totalAnalyses,
         standardsIndexed: totalStandards,
         systemStatus: {
-          aiEngine: 'Active (Hybrid NLP + BIS RAG)',
-          database: 'Connected',
-          documentOCR: 'Ready (Tesseract.js & PDFParse)',
+          aiEngine: 'Active (Deterministic Heuristic Matcher)',
+          database: getDBStatus().mode,
+          documentParser: 'Active (pdf-parse + stream fallback)',
+          documentOCR: 'Unavailable (OCR engine not configured)',
           lastSync: new Date().toISOString()
         }
       }
@@ -119,8 +125,8 @@ export const getSystemActivity = async (req, res) => {
       {
         id: 'act-1',
         event: 'BIS Standard Catalog Sync',
-        description: 'Synchronized 1850+ active Bureau of Indian Standards specifications with DPIIT QCO orders.',
-        actor: 'BIS Automated Sync Daemon',
+        description: `Indexed ${INDIAN_STANDARDS_DATABASE.length} curated Bureau of Indian Standards specifications with DPIIT QCO metadata.`,
+        actor: 'Standards Corpus Loader',
         timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
         severity: 'info'
       },
@@ -177,17 +183,19 @@ export const updateUserRole = async (req, res) => {
       return res.status(400).json({ message: 'Invalid role. Must be one of: ' + allowedRoles.join(', ') });
     }
 
-    try {
-      const user = await User.findByIdAndUpdate(id, { role }, { new: true }).select('-password');
-      if (user) {
-        return res.json({ success: true, message: 'User role updated successfully', user });
-      }
-    } catch (e) {}
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        const user = await User.findByIdAndUpdate(id, { role }, { new: true }).select('-password');
+        if (user) {
+          return res.json({ success: true, message: 'User role updated successfully', user: sanitizeUser(user) });
+        }
+      } catch (e) {}
+    }
 
     const memUser = DEMO_USERS.find(u => u._id === id || u.demoKey === id);
     if (memUser) {
       memUser.role = role;
-      return res.json({ success: true, message: 'User role updated successfully', user: memUser });
+      return res.json({ success: true, message: 'User role updated successfully', user: sanitizeUser(memUser) });
     }
 
     return res.status(404).json({ message: 'User not found' });

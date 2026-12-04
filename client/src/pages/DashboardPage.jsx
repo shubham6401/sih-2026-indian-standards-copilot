@@ -92,7 +92,7 @@ export const DashboardPage = () => {
       case 'totalUsers':
         return adminStats?.totalUsers || adminUsers.length || 4;
       case 'standardsIndexed':
-        return adminStats?.standardsIndexed ? `${adminStats.standardsIndexed}+` : '1850+';
+        return adminStats?.standardsIndexed ?? '—';
       case 'reportsGenerated':
         return adminStats?.reportsGenerated || totalAnalysesCount;
       default:
@@ -585,21 +585,25 @@ export const DashboardPage = () => {
                 <div className="flex items-center justify-between p-2 rounded border border-slate-200 bg-slate-50">
                   <span className="font-semibold text-slate-700">{t('standardsIndexed', 'Standards Indexed')}</span>
                   <span className="font-bold font-mono text-slate-900">
-                    {adminStats?.standardsIndexed ? `${adminStats.standardsIndexed}+` : '1850+'}
+                    {adminStats?.standardsIndexed ?? '—'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-2 rounded border border-slate-200 bg-slate-50">
                   <span className="font-semibold text-slate-700">{lang === 'hi' ? 'डेटाबेस कनेक्टिविटी' : 'Database Connectivity'}</span>
                   <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-300">
-                    {lang === 'hi' ? 'कनेक्टेड' : 'Connected'}
+                    {adminStats?.systemStatus?.database || (lang === 'hi' ? 'कनेक्टेड' : 'Connected')}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-2 rounded border border-slate-200 bg-slate-50">
-                  <span className="font-semibold text-slate-700">Tesseract OCR Engine</span>
-                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-300">
-                    {lang === 'hi' ? 'तैयार' : 'Ready'}
+                  <span className="font-semibold text-slate-700">Document OCR Engine</span>
+                  <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded border ${
+                    adminStats?.systemStatus?.documentOCR?.startsWith('Active')
+                      ? 'text-emerald-800 bg-emerald-50 border-emerald-300'
+                      : 'text-amber-800 bg-amber-50 border-amber-300'
+                  }`}>
+                    {adminStats?.systemStatus?.documentOCR || 'Unavailable (PDF Text Only)'}
                   </span>
                 </div>
               </div>

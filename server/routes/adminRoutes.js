@@ -11,6 +11,7 @@ import {
   resetDemoData
 } from '../controllers/adminController.js';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+import { validateRoleUpdate } from '../middleware/validateMiddleware.js';
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ router.use(authorizeRoles('admin', 'Organization/Admin'));
 router.get('/users', getUsers);
 router.get('/stats', getPlatformStats);
 router.get('/activity', getSystemActivity);
-router.patch('/users/:id/role', updateUserRole);
+router.patch('/users/:id/role', validateRoleUpdate, updateUserRole);
 
 // Standards Intelligence Registry & Lifecycle Ingestion
 router.get('/standards', getStandardsRegistry);

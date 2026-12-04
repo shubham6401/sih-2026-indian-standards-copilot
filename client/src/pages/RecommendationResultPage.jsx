@@ -267,59 +267,23 @@ export const RecommendationResultPage = () => {
     });
   }, [analysis?.createdAt]);
 
-  // Loading Skeleton State
-  if (loading) {
-    return (
-      <div className="py-20 text-center space-y-4 animate-pulse">
-        <div className="w-12 h-12 border-4 border-gov-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <h3 className="text-sm font-bold text-slate-800">Loading Procurement Standards Dossier...</h3>
-        <p className="text-xs text-slate-400 max-w-sm mx-auto">
-          Retrieving verified Indian Standards, gazette QCOs, and compliance parameters for {id}.
-        </p>
-      </div>
-    );
-  }
-
-  // Error / Report Not Found State
-  if (error || !analysis) {
-    return (
-      <div className="p-8 sm:p-10 text-center bg-white rounded-lg border border-slate-200 shadow-2xs space-y-4 max-w-md mx-auto my-12">
-        <div className="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
-          <AlertTriangle className="w-6 h-6" />
-        </div>
-        <h3 className="text-lg font-bold text-slate-900">Report Not Found</h3>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          {error || 'Unable to locate this procurement assessment report in the database.'}
-        </p>
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <Button size="sm" variant="secondary" onClick={() => navigate('/reports')}>
-            View Reports Repository
-          </Button>
-          <Button size="sm" variant="primary" onClick={() => navigate('/analysis/new')}>
-            Start New Analysis
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const primaryList = analysis.primaryStandards || [];
-  const relatedList = analysis.relatedStandards || [];
-  const gapsList = analysis.tenderGaps || [];
-  const certificationsList = analysis.certifications || analysis.certificationRequirements || [];
+  const primaryList = analysis?.primaryStandards || [];
+  const relatedList = analysis?.relatedStandards || [];
+  const gapsList = analysis?.tenderGaps || [];
+  const certificationsList = analysis?.certifications || analysis?.certificationRequirements || [];
   const allStandards = [...primaryList, ...relatedList];
 
-  const safeProductName = typeof analysis.productName === 'object'
+  const safeProductName = typeof analysis?.productName === 'object'
     ? (analysis.productName?.title || analysis.productName?.name || 'Procurement Item')
-    : String(analysis.productName || 'Procurement Item');
+    : String(analysis?.productName || 'Procurement Item');
 
-  const safeProductCategory = typeof analysis.productCategory === 'object'
+  const safeProductCategory = typeof analysis?.productCategory === 'object'
     ? JSON.stringify(analysis.productCategory)
-    : String(analysis.productCategory || 'General');
+    : String(analysis?.productCategory || 'General');
 
-  const safeExplanation = typeof analysis.explanation === 'object'
+  const safeExplanation = typeof analysis?.explanation === 'object'
     ? (analysis.explanation?.summary || JSON.stringify(analysis.explanation))
-    : (analysis.explanation || 'Analyzed against Bureau of Indian Standards database with high confidence alignment.');
+    : (analysis?.explanation || 'Analyzed against Bureau of Indian Standards database with high confidence alignment.');
 
   // Gaps counts by severity
   const highGaps = gapsList.filter(g => (g?.severity || '').toUpperCase() === 'HIGH');
@@ -393,6 +357,42 @@ Installation, handling, and jointing shall strictly adhere to relevant IS Codes 
 AI-generated draft technical schedule. Indenting Officers must verify the active edition, latest published amendments, and supplier BIS license status on manakonline.in prior to tender publication.
 ================================================================================`;
   }, [analysis?.improvedSpecification, safeProductName, safeProductCategory, primaryList, certificationsList, analysis?.testingStandards]);
+
+  // Loading Skeleton State
+  if (loading) {
+    return (
+      <div className="py-20 text-center space-y-4 animate-pulse">
+        <div className="w-12 h-12 border-4 border-gov-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <h3 className="text-sm font-bold text-slate-800">Loading Procurement Standards Dossier...</h3>
+        <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          Retrieving verified Indian Standards, gazette QCOs, and compliance parameters for {id}.
+        </p>
+      </div>
+    );
+  }
+
+  // Error / Report Not Found State
+  if (error || !analysis) {
+    return (
+      <div className="p-8 sm:p-10 text-center bg-white rounded-lg border border-slate-200 shadow-2xs space-y-4 max-w-md mx-auto my-12">
+        <div className="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
+          <AlertTriangle className="w-6 h-6" />
+        </div>
+        <h3 className="text-lg font-bold text-slate-900">Report Not Found</h3>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          {error || 'Unable to locate this procurement assessment report in the database.'}
+        </p>
+        <div className="flex items-center justify-center gap-2 pt-2">
+          <Button size="sm" variant="secondary" onClick={() => navigate('/reports')}>
+            View Reports Repository
+          </Button>
+          <Button size="sm" variant="primary" onClick={() => navigate('/analysis/new')}>
+            Start New Analysis
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   // 7 Clean Tabs per Requirements 22-29
   const tabItems = [

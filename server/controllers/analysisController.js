@@ -33,13 +33,24 @@ export const createAnalysis = async (req, res) => {
     // Run AI / RAG Copilot Recommendation Engine
     const aiResult = await findRelevantStandards(fullSpec, productCategory, customApiKey, productName);
 
-    // If ambiguous (Scenario 3 / Missing info), return clarification dialog immediately
+    // If ambiguous (Scenario 3 / Missing info), return full clarification payload
     if (aiResult.requiresClarification) {
       return res.status(200).json({
+        success: true,
         requiresClarification: true,
-        clarificationMessage: aiResult.clarificationMessage,
-        clarificationQuestions: aiResult.clarificationQuestions,
-        detectedEntity: aiResult.detectedEntity
+        detectedLanguage: aiResult.detectedLanguage,
+        clarificationMessage: aiResult.clarificationMessage || aiResult.ambiguityDetails?.reason,
+        clarificationQuestions: aiResult.clarificationQuestions || aiResult.ambiguityDetails?.clarificationQuestions || [],
+        detectedEntity: aiResult.detectedEntity || aiResult.ambiguityDetails?.detectedEntity || 'Procurement Item',
+        ambiguityDetails: aiResult.ambiguityDetails
+      });
+    }
+
+    if (!aiResult.success) {
+      return res.status(200).json({
+        success: false,
+        detectedLanguage: aiResult.detectedLanguage,
+        message: aiResult.message || 'No sufficiently relevant Indian Standards were identified.'
       });
     }
 
@@ -48,6 +59,9 @@ export const createAnalysis = async (req, res) => {
     const rolePrefix = roleKey === 'government_department' ? 'dept' : (roleKey === 'psu' ? 'psu' : (roleKey === 'admin' ? 'admin' : 'po'));
     const demoKey = isDemo ? `${rolePrefix}_analysis_${Date.now()}` : undefined;
 
+    const resolvedConfidence = aiResult.overallConfidence ?? aiResult.confidenceScore ?? 85;
+    const resolvedConfidenceLabel = aiResult.overallConfidenceLabel || aiResult.confidenceLabel || 'Relevant';
+
     const analysisData = {
       userId: req.user?._id || null,
       userEmail: req.user?.email || '',
@@ -55,37 +69,47 @@ export const createAnalysis = async (req, res) => {
       accountType: req.user?.accountType || 'procurement_officer',
       isDemo,
       demoKey,
-      productName: productName || aiResult.structuredRequirements?.product || 'Procurement Item',
-      productCategory: productCategory !== 'General' ? productCategory : (aiResult.structuredRequirements?.category || 'General'),
+      productName: (productName || '').trim() || aiResult.detectedProduct || 'Procurement Item',
+      productCategory: productCategory !== 'General' ? productCategory : (aiResult.detectedCategory || 'General'),
       rawInput: rawInput || fullSpec,
       quantity,
       additionalRequirements,
       language,
+      detectedLanguage: aiResult.detectedLanguage || 'English',
       inputType,
-      confidenceScore: aiResult.confidenceScore || 85,
-      confidenceLabel: aiResult.confidenceLabel || 'Relevant',
-      explanation: aiResult.explanation || 'Analyzed against Bureau of Indian Standards corpus.',
+      confidenceScore: resolvedConfidence,
+      confidenceLabel: resolvedConfidenceLabel,
+      explanation: aiResult.explanation || aiResult.aiExplanation?.summary || 'Analyzed against Bureau of Indian Standards corpus.',
+      aiExplanation: aiResult.aiExplanation || null,
       requirementEvidence: aiResult.requirementEvidence || [],
-      structuredRequirements: confirmedRequirements || aiResult.structuredRequirements || {},
+      structuredRequirements: confirmedRequirements || aiResult.structuredRequirements || [],
+      extractedRequirements: aiResult.extractedRequirements || [],
       primaryStandards: aiResult.primaryStandards || [],
       relatedStandards: aiResult.relatedStandards || [],
       alternativeStandards: aiResult.alternativeStandards || [],
-      tenderGaps: aiResult.tenderGaps || [],
-      outdatedReferences: aiResult.outdatedReferences || [],
+      testingStandards: aiResult.testingStandards || [],
+      safetyStandards: aiResult.safetyStandards || [],
       certifications: aiResult.certifications || aiResult.certificationRequirements || [],
       certificationRequirements: aiResult.certifications || aiResult.certificationRequirements || [],
+      outdatedReferences: aiResult.outdatedReferences || [],
+      tenderGaps: aiResult.tenderGaps || [],
       procurementReadiness: aiResult.procurementReadiness || { totalScore: 80, statusLabel: 'Readiness Evaluated', actionCount: 1 },
-      improvedSpecification: aiResult.improvedSpecification || null,
+      improvedSpecification: aiResult.improvedSpecification || '',
       createdAt: new Date().toISOString()
     };
 
     let savedAnalysis = null;
-    try {
-      savedAnalysis = await Analysis.create(analysisData);
-      const plainSaved = savedAnalysis.toObject ? savedAnalysis.toObject() : savedAnalysis;
-      memoryAnalyses.unshift(plainSaved);
-    } catch (dbErr) {
-      // In-memory fallback
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        savedAnalysis = await Analysis.create(analysisData);
+        const plainSaved = savedAnalysis.toObject ? savedAnalysis.toObject() : savedAnalysis;
+        memoryAnalyses.unshift(plainSaved);
+      } catch (dbErr) {
+        const memoryId = 'analysis_' + Date.now();
+        savedAnalysis = { _id: memoryId, id: memoryId, ...analysisData };
+        memoryAnalyses.unshift(savedAnalysis);
+      }
+    } else {
       const memoryId = 'analysis_' + Date.now();
       savedAnalysis = { _id: memoryId, id: memoryId, ...analysisData };
       memoryAnalyses.unshift(savedAnalysis);
@@ -131,7 +155,6 @@ export const getAnalyses = async (req, res) => {
         if (userEmail) userIdentityFilters.push({ userEmail: userEmail });
 
         if (isDemo) {
-          // Demo users see their designated seeded records + any analyses created during demo
           if (roleKey === 'admin') {
             query = {
               $or: [
@@ -154,7 +177,6 @@ export const getAnalyses = async (req, res) => {
               ]
             };
           } else {
-            // procurement_officer
             query = {
               $or: [
                 { demoKey: { $regex: '^po_', $options: 'i' } },
@@ -163,15 +185,12 @@ export const getAnalyses = async (req, res) => {
             };
           }
         } else {
-          // REAL REGISTERED USER: STRICT ISOLATION (No demo data, no cross-user data)
           if (roleKey === 'procurement_officer') {
-            // Procurement Officer: only their own created analyses
             query = {
               $or: userIdentityFilters.length > 0 ? userIdentityFilters : [{ userId: user._id }],
               isDemo: { $ne: true }
             };
           } else if (roleKey === 'government_department' || roleKey === 'psu' || roleKey === 'admin') {
-            // Organization/Department/PSU: records created by this user OR within their organization
             const orgFilters = [...userIdentityFilters];
             if (userOrg) {
               orgFilters.push({ organization: userOrg });
@@ -189,7 +208,6 @@ export const getAnalyses = async (req, res) => {
       }
     }
 
-    // Memory fallback if DB returned empty or DB is offline
     if (!list || list.length === 0) {
       const matchesUser = (a) => {
         if (!a) return false;
@@ -209,7 +227,6 @@ export const getAnalyses = async (req, res) => {
           list = memoryAnalyses.filter(a => a.demoKey?.startsWith('po_') || matchesUser(a));
         }
       } else {
-        // Real user in-memory fallback
         list = memoryAnalyses.filter(a => {
           if (a.isDemo) return false;
           if (matchesUser(a)) return true;
@@ -289,34 +306,50 @@ export const deleteAnalysis = async (req, res) => {
     let existing = null;
     if (mongoose.connection?.readyState === 1) {
       try {
-        existing = await Analysis.findById(id);
+        if (mongoose.Types.ObjectId.isValid(id)) {
+          existing = await Analysis.findById(id);
+        }
+        if (!existing) {
+          existing = await Analysis.findOne({ $or: [{ _id: id }, { demoKey: id }] });
+        }
       } catch (e) {}
     }
     if (!existing) {
-      existing = memoryAnalyses.find(a => String(a._id) === String(id));
+      existing = memoryAnalyses.find(a => String(a._id) === String(id) || a.demoKey === id || String(a.id) === String(id));
     }
 
-    if (existing && !existing.isDemo) {
-      const isOwner = existing.userId && String(existing.userId) === String(user._id);
-      const userRoleKey = normalizeRoleKey(user.role || user.accountType);
+    if (!existing) {
+      return res.status(404).json({ message: 'Analysis record not found.' });
+    }
+
+    const userRoleKey = normalizeRoleKey(user.role || user.accountType);
+    if (existing.isDemo || existing.demoKey) {
+      if (!user.isDemo && userRoleKey !== 'admin') {
+        return res.status(403).json({ message: 'Access denied: Only demo accounts or admins can delete demo records.' });
+      }
+    } else {
+      const isOwner = (existing.userId && String(existing.userId) === String(user._id)) ||
+                      (existing.userEmail && user.email && existing.userEmail.toLowerCase() === user.email.toLowerCase());
       const userOrg = (user.organizationName || user.organization || '').trim();
-      const isOrgAdmin = userRoleKey === 'admin' || (existing.organization === userOrg && userRoleKey !== 'procurement_officer');
+      const isOrgAdmin = userRoleKey === 'admin' || (userOrg && existing.organization === userOrg && userRoleKey !== 'procurement_officer');
 
       if (!isOwner && !isOrgAdmin) {
         return res.status(403).json({ message: 'Access denied: You cannot delete this analysis.' });
       }
     }
 
-    try {
-      await Analysis.findByIdAndDelete(id);
-    } catch (dbErr) {}
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        await Analysis.findByIdAndDelete(existing._id);
+      } catch (dbErr) {}
+    }
 
-    const idx = memoryAnalyses.findIndex(a => String(a._id) === String(id));
+    const idx = memoryAnalyses.findIndex(a => String(a._id) === String(id) || a.demoKey === id || String(a.id) === String(id));
     if (idx !== -1) {
       memoryAnalyses.splice(idx, 1);
     }
 
-    return res.json({ message: 'Analysis record deleted successfully' });
+    return res.json({ success: true, message: 'Analysis record deleted successfully' });
   } catch (error) {
     return res.status(500).json({ message: 'Error deleting analysis: ' + error.message });
   }

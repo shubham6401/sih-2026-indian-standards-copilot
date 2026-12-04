@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Standard } from '../models/Standard.js';
 import { INDIAN_STANDARDS_DATABASE } from '../services/standardsData.js';
 
@@ -62,48 +63,54 @@ export const searchStandards = async (req, res) => {
 
     let results = [];
 
-    try {
-      const query = {};
-      if (category && category !== 'All') {
-        query.category = { $regex: new RegExp(category, 'i') };
-      }
-      if (industry && industry !== 'All') {
-        query.industry = { $regex: new RegExp(industry, 'i') };
-      }
-      if (status && status !== 'All') {
-        query.status = status;
-      }
-      if (year && year !== 'All') {
-        query.publicationYear = Number(year);
-      }
-      if (certification && certification !== 'All') {
-        if (certification === 'Mandatory') {
-          query['certification.isMandatory'] = true;
-        } else if (certification === 'CRS') {
-          query['certification.scheme'] = { $regex: /CRS|Compulsory Registration/i };
-        } else if (certification === 'ISI') {
-          query['certification.scheme'] = { $regex: /ISI|Scheme I/i };
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        const query = {};
+        if (category && category !== 'All') {
+          query.category = { $regex: new RegExp(category, 'i') };
         }
-      }
+        if (industry && industry !== 'All') {
+          query.industry = { $regex: new RegExp(industry, 'i') };
+        }
+        if (status && status !== 'All') {
+          query.status = status;
+        }
+        if (year && year !== 'All') {
+          query.publicationYear = Number(year);
+        }
+        if (certification && certification !== 'All') {
+          if (certification === 'Mandatory') {
+            query['certification.isMandatory'] = true;
+          } else if (certification === 'CRS') {
+            query['certification.scheme'] = { $regex: /CRS|Compulsory Registration/i };
+          } else if (certification === 'ISI') {
+            query['certification.scheme'] = { $regex: /ISI|Scheme I/i };
+          }
+        }
 
-      if (q.trim()) {
-        const regex = new RegExp(q.trim(), 'i');
-        query.$or = [
-          { standardNumber: regex },
-          { title: regex },
-          { scope: regex },
-          { keywords: { $in: [regex] } }
-        ];
-      }
+        if (q.trim()) {
+          const regex = new RegExp(q.trim(), 'i');
+          query.$or = [
+            { standardNumber: regex },
+            { title: regex },
+            { scope: regex },
+            { keywords: { $in: [regex] } }
+          ];
+        }
 
-      results = await Standard.find(query)
-        .sort({ publicationYear: -1, standardNumber: 1 })
-        .limit(Number(limit));
+        results = await Standard.find(query)
+          .sort({ publicationYear: -1, standardNumber: 1 })
+          .limit(Number(limit));
 
-      if (results.length === 0 && !q && !category && !status) {
-        results = INDIAN_STANDARDS_DATABASE;
+        if (results.length === 0 && !q && !category && !status) {
+          results = INDIAN_STANDARDS_DATABASE;
+        }
+      } catch (dbErr) {
+        results = [];
       }
-    } catch (dbErr) {
+    }
+
+    if (results.length === 0 && mongoose.connection?.readyState !== 1) {
       results = INDIAN_STANDARDS_DATABASE.filter(std => {
         if (category && category !== 'All' && !std.category.toLowerCase().includes(category.toLowerCase())) return false;
         if (industry && industry !== 'All' && !std.industry.toLowerCase().includes(industry.toLowerCase())) return false;
@@ -142,14 +149,16 @@ export const getStandardById = async (req, res) => {
     const { id } = req.params;
     let standard = null;
 
-    try {
-      if (id.match(/^[0-9a-fA-F]{24}$/)) {
-        standard = await Standard.findById(id);
-      } else {
-        standard = await Standard.findOne({ standardNumber: decodeURIComponent(id) });
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        if (id.match(/^[0-9a-fA-F]{24}$/)) {
+          standard = await Standard.findById(id);
+        } else {
+          standard = await Standard.findOne({ standardNumber: decodeURIComponent(id) });
+        }
+      } catch (dbErr) {
+        // Fallback
       }
-    } catch (dbErr) {
-      // Fallback
     }
 
     if (!standard) {
