@@ -205,3 +205,49 @@ export const retrieveStandardsWithPythonService = async (
     };
   }
 };
+
+const callPythonJsonEndpoint = async (path, method = 'GET', body = null, overrides = {}) => {
+  const cfg = getAiServiceConfig(overrides);
+  if (!cfg.configured) {
+    return { usedPythonService: false, fallbackReason: 'AI_SERVICE_URL not configured' };
+  }
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.internalApiKey) {
+    headers['x-ai-service-key'] = cfg.internalApiKey;
+  }
+
+  try {
+    const res = await fetch(`${cfg.baseUrl}${path}`, {
+      method,
+      headers,
+      ...(body !== null ? { body: JSON.stringify(body) } : {}),
+      signal: AbortSignal.timeout(cfg.requestTimeoutMs)
+    });
+
+    if (!res.ok) {
+      return { usedPythonService: false, fallbackReason: `Python AI service returned HTTP ${res.status}` };
+    }
+
+    const data = await res.json();
+    return { usedPythonService: true, data };
+  } catch (err) {
+    const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    return {
+      usedPythonService: false,
+      fallbackReason: isTimeout ? 'Python AI service request timed out' : 'Python AI service unavailable'
+    };
+  }
+};
+
+export const classifyWithPythonService = (text, overrides = {}) =>
+  callPythonJsonEndpoint('/ml/classify', 'POST', { text: String(text || '').slice(0, 15000) }, overrides);
+
+export const ragQueryWithPythonService = (payload, overrides = {}) =>
+  callPythonJsonEndpoint('/rag/query', 'POST', payload, overrides);
+
+export const agentAnalyzeWithPythonService = (payload, overrides = {}) =>
+  callPythonJsonEndpoint('/agent/analyze', 'POST', payload, overrides);
+
+export const getExperimentsFromPythonService = (overrides = {}) =>
+  callPythonJsonEndpoint('/ml/metrics', 'GET', null, { connectTimeoutMs: 1500, ...overrides });

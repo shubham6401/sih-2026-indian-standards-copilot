@@ -21,6 +21,7 @@ import { SavedStandardsPage } from './pages/SavedStandardsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { ArchitecturePage } from './pages/ArchitecturePage';
 import { EvaluatorQuestionsPage } from './pages/EvaluatorQuestionsPage';
+import { AiLabAndExperimentsPage } from './pages/AiLabAndExperimentsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { AdminStandardsPage } from './pages/AdminStandardsPage';
@@ -69,6 +70,7 @@ export function App() {
                 <Route path="/analysis/result/:id" element={<ReportRedirect />} />
                 <Route path="/analysis/:id" element={<ReportRedirect />} />
                 <Route path="/architecture" element={<ArchitecturePage />} />
+                <Route path="/ai-lab" element={<AiLabAndExperimentsPage />} />
                 <Route path="/evaluator-faq" element={<EvaluatorQuestionsPage />} />
 
                 {/* Role-Protected Admin Routes */}

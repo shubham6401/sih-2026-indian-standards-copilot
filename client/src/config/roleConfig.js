@@ -77,6 +77,7 @@ export const ROLE_CONFIG = {
         titleKey: 'Standards Intelligence',
         items: [
           { label: 'Standards Explorer', labelKey: 'standardsExplorer', path: '/explorer', icon: Compass },
+          { label: 'AI & ML Lab', labelKey: 'aiMlLab', path: '/ai-lab', icon: Sparkles },
           { label: 'Saved Standards', labelKey: 'savedStandards', path: '/saved', icon: BookmarkCheck },
           { label: 'Procurement Reports', labelKey: 'reports', path: '/reports', icon: FileSpreadsheet }
         ]
@@ -137,6 +138,7 @@ export const ROLE_CONFIG = {
         titleKey: 'Compliance & Standards',
         items: [
           { label: 'Standards Explorer', labelKey: 'standardsExplorer', path: '/explorer', icon: Compass },
+          { label: 'AI & ML Lab', labelKey: 'aiMlLab', path: '/ai-lab', icon: Sparkles },
           { label: 'Department Reports', labelKey: 'Department Reports', path: '/reports', icon: FileSpreadsheet }
         ]
       },
@@ -196,6 +198,7 @@ export const ROLE_CONFIG = {
         titleKey: 'Standards & Audits',
         items: [
           { label: 'Standards Explorer', labelKey: 'standardsExplorer', path: '/explorer', icon: Compass },
+          { label: 'AI & ML Lab', labelKey: 'aiMlLab', path: '/ai-lab', icon: Sparkles },
           { label: 'Saved Standards', labelKey: 'savedStandards', path: '/saved', icon: BookmarkCheck },
           { label: 'PSU Audit Reports', labelKey: 'PSU Audit Reports', path: '/reports', icon: FileSpreadsheet }
         ]
@@ -257,6 +260,7 @@ export const ROLE_CONFIG = {
         titleKey: 'Knowledge Base',
         items: [
           { label: 'Standards Knowledge Base', labelKey: 'Standards Knowledge Base', path: '/explorer', icon: Database },
+          { label: 'AI & ML Lab', labelKey: 'aiMlLab', path: '/ai-lab', icon: Sparkles },
           { label: 'Standards Explorer', labelKey: 'standardsExplorer', path: '/explorer', icon: Compass }
         ]
       },

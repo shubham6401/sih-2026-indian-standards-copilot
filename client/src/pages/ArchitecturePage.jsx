@@ -18,34 +18,34 @@ import { Badge } from '../components/common/Badge';
 export const ArchitecturePage = () => {
   const pipelineSteps = [
     {
-      layer: 'Layer 1: Multimodal Ingestion',
-      title: 'Multilingual Input & Document OCR',
-      desc: 'Ingests natural language specifications (English/Hindi/Hinglish), Voice speech-to-text, and raw multi-page Tender PDFs up to 20MB.',
-      tech: 'React Web Speech API • Multer • pdf-parse • Bilingual Transliteration'
+      layer: 'Layer 1: Document Intelligence (FastAPI)',
+      title: 'Page-Indexed PDF Extraction & Grounded Parsing',
+      desc: 'Python FastAPI service processes multi-page Tender PDFs (up to 20MB / 150 pages) via pypdf + selective pdfplumber while preserving strict page boundaries and runtime-gated OCR checks.',
+      tech: 'Python 3.12 • FastAPI • pypdf • pdfplumber • pytesseract (binary-gated)'
     },
     {
-      layer: 'Layer 2: Structured Parameter Extraction',
-      title: 'NLP Clause Parsing & Ambiguity Detection',
-      desc: 'Extracts 12+ structured attributes (Application, Material, Rating, Testing, QCO). Detects insufficient parameters to prevent hallucinations.',
-      tech: 'Regex Clause Segmenter • Zero-Hallucination Heuristic • Interactive Clarifier'
+      layer: 'Layer 2: Classical ML & Completeness Audit',
+      title: 'Domain Classification & Structural Anomaly Checks',
+      desc: 'Scikit-learn TF-IDF + LogisticRegression classifier predicts procurement domain with uncertainty thresholding; IsolationForest + directional completeness flag underspecified inputs.',
+      tech: 'Scikit-learn • Pandas • NumPy • StratifiedGroupKFold • Joblib'
     },
     {
-      layer: 'Layer 3: Hybrid Semantic Search',
-      title: 'Knowledge Graph & Vector Traversal',
-      desc: 'Matches parameters against indexed BIS Indian Standards corpus. Traverses normative cross-references to identify testing and safety standards.',
-      tech: 'Semantic Matcher • Graph Relationship Engine • Normative Linker'
+      layer: 'Layer 3: Hybrid Semantic Retrieval (FAISS)',
+      title: 'Dense Embeddings + Lexical Fusion',
+      desc: 'L2-normalized Sentence Transformer (all-MiniLM-L6-v2) vectors indexed in FAISS IndexFlatIP fused with Scikit-learn TF-IDF and metadata/version filtering.',
+      tech: 'Sentence Transformers • FAISS IndexFlatIP • TF-IDF • Normative Graph'
     },
     {
-      layer: 'Layer 4: Procurement Intelligence',
-      title: 'Version Intelligence & QCO Assessment',
-      desc: 'Identifies superseded editions (e.g. IS 8112 -> IS 269), active amendments (10kV surge), and mandatory BIS ISI / MeitY CRS orders.',
-      tech: 'Gazette Quality Control Orders Index • Amendment History Tracker'
+      layer: 'Layer 4: Evidence-Grounded RAG & Abstention',
+      title: 'Cited Synthesis & Hallucination Control',
+      desc: 'LangChain prompt templates bind retrieved BIS standards and page-numbered PDF passages. Queries below similarity threshold abstain explicitly; falls back to extractive synthesis offline.',
+      tech: 'LangChain Core • Configurable Gemini / Extractive Fallback • Abstention Gate'
     },
     {
-      layer: 'Layer 5: Decision Support & Generation',
-      title: 'Tender Gap Detection & Spec Generator',
-      desc: 'Computes 0-100 Procurement Readiness Score, flags missing testing clauses, and synthesizes 8-section GFR-compliant tender schedules.',
-      tech: 'Readiness Index Alg • AI Spec Draft Generator • jsPDF / html2canvas'
+      layer: 'Layer 5: Controlled LangGraph Agent & Node Gateway',
+      title: 'Bounded Tool Calling & Human Approval Gate',
+      desc: 'LangGraph StateGraph executes read-only verification tools with recursion bounds and requires explicit human approval before finalizing consequential tender exports.',
+      tech: 'LangGraph • Node.js Express Gateway • MongoDB / Fallback • React + Vite'
     }
   ];
 

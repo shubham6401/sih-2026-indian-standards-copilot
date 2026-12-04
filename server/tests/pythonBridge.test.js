@@ -227,4 +227,46 @@ describe('Phase B — Node.js to Python FastAPI Bridge & Graceful Fallback', () 
     const fbData = await fbRes.json();
     assert.ok(fbData.standards.some(s => s.standardNumber.includes('269')));
   });
+
+  it('exposes /api/ai/* endpoints for ML classification, grounded RAG, LangGraph agent, and real experiment metrics', async () => {
+    process.env.AI_SERVICE_URL = pyUrl;
+    process.env.AI_SERVICE_REQUEST_TIMEOUT_MS = '10000';
+
+    const clsRes = await fetch(`${nodeUrl}/api/ai/classify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: '100W LED street light IP66 IS 10322 NABL test BIS CRS' })
+    });
+    assert.equal(clsRes.status, 200);
+    const clsData = await clsRes.json();
+    assert.equal(clsData.engine, 'python-sklearn');
+    assert.equal(clsData.predicted_domain, 'Lighting & Luminaires');
+
+    const ragRes = await fetch(`${nodeUrl}/api/ai/rag`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'catering buffet lunch boxes and banquet tents' })
+    });
+    assert.equal(ragRes.status, 200);
+    const ragData = await ragRes.json();
+    assert.equal(ragData.abstained, true);
+
+    const agentRes = await fetch(`${nodeUrl}/api/ai/agent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: '53 grade cement per IS 12269:1987', humanApprovedExport: false })
+    });
+    assert.equal(agentRes.status, 200);
+    const agentData = await agentRes.json();
+    assert.equal(agentData.status, 'awaiting_human_approval');
+    assert.ok(agentData.agent_trace.length >= 3);
+
+    const expRes = await fetch(`${nodeUrl}/api/ai/experiments`);
+    assert.equal(expRes.status, 200);
+    const expData = await expRes.json();
+    assert.equal(expData.success, true);
+    assert.ok(expData.experiments.retrieval);
+    assert.ok(expData.experiments.classification_and_anomaly);
+    assert.ok(expData.experiments.rag);
+  });
 });

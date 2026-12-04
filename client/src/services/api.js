@@ -274,5 +274,64 @@ export const api = {
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Failed to reset demo data');
     return data;
+  },
+
+  // Python AI Microservice & Experiments
+  getAiCapabilities: async () => {
+    const res = await fetch(`${API_BASE}/ai/capabilities`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to load AI capabilities');
+    return data;
+  },
+
+  semanticSearchStandards: async (payload) => {
+    const res = await fetch(`${API_BASE}/ai/semantic-search`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Semantic search failed');
+    return data;
+  },
+
+  classifyProcurementText: async (text) => {
+    const res = await fetch(`${API_BASE}/ai/classify`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'ML classification unavailable');
+    return data;
+  },
+
+  queryGroundedRag: async (payload) => {
+    const res = await fetch(`${API_BASE}/ai/rag`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'RAG query failed');
+    return data;
+  },
+
+  runAgentWorkflow: async (payload) => {
+    const res = await fetch(`${API_BASE}/ai/agent`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Agent workflow unavailable');
+    return data;
+  },
+
+  getAiExperiments: async () => {
+    const res = await fetch(`${API_BASE}/ai/experiments`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to load experiment results');
+    return data;
   }
 };

@@ -13,6 +13,7 @@ import standardRoutes from './routes/standardRoutes.js';
 import savedRoutes from './routes/savedRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 /**
  * Construct and configure the shared Express application.
@@ -81,6 +82,7 @@ export const createApp = (options = {}) => {
   app.use('/api/saved-standards', savedRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/ai', aiRoutes);
 
   // 404 Route handler
   app.use('*', (req, res) => {

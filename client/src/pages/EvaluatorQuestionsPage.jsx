@@ -61,7 +61,7 @@ export const EvaluatorQuestionsPage = () => {
       tag: 'Scalability & Performance',
       a: `The pipeline is designed for enterprise scale:
 • Document Chunking & Worker Queues: Large 50+ page tender PDFs are parsed into structured clause vectors.
-• Vector Embeddings & Graph Caching: Pre-computed embeddings in Milvus/Qdrant combined with Neo4j graph relationships allow sub-100ms retrieval.
+• Vector Embeddings & Hybrid Index: Pre-computed Sentence Transformer (all-MiniLM-L6-v2) embeddings indexed in FAISS IndexFlatIP combined with Scikit-learn TF-IDF scoring enable sub-15ms hybrid retrieval.
 • Microservices Ready: The ingestion, NLP normalization, RAG ranking, and specification generator modules are decoupled REST services.`
     },
     {
